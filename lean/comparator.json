@@ -1,0 +1,18 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "theorem_names": [
+    "ExactFluid.Results.manifold",
+    "ExactFluid.Results.fluid",
+    "ExactFluid.Results.slow",
+    "ExactFluid.Results.planar",
+    "ExactFluid.Results.memory",
+    "ExactFluid.theorem_4_1_of_gradFormula"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
