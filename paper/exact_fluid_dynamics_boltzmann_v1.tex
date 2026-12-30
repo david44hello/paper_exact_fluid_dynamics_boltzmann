@@ -1,0 +1,673 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Every Hard-Sphere Boltzmann Gas Near Equilibrium in a Periodic Box Follows an Exact Closed Fluid System, up to an Exponentially Decaying Error},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sph}{\mathbb{S}^2}
+\newcommand{\ang}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Linf}{L^\infty_{x,v}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Meq}{\mathcal{M}}
+\newcommand{\eps}{\varepsilon}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[An exact closed fluid system inside the Boltzmann equation]{Every Hard-Sphere Boltzmann Gas Near Equilibrium in a Periodic Box Follows an Exact Closed Fluid System, up to an Exponentially Decaying Error}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35Q20; Secondary 82C40, 35B42, 76P05}
+\keywords{Boltzmann equation, hard spheres, invariant manifolds, hydrodynamic closure, grossly determined solutions, fading memory, spectral theory of the linearized collision operator}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25771159}{December 30, 2026, 00:30 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/HHGZT.SPQZB}{mathpreprints.org/HHGZT.SPQZB}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that near every Maxwellian the hard-sphere Boltzmann equation on the torus contains an exact fluid dynamics, at a fixed mean free path. There is a finite-dimensional locally invariant manifold of nonnegative states on which finitely many Fourier modes of density, momentum and energy determine the full velocity distribution, and suitable combinations of them obey a closed system of ordinary differential equations. For a given Maxwellian and a given cutoff between slow and fast modes there is a fixed exponential rate, larger than every decay rate of the linearized motion on the manifold, at which every nearby solution approaches exactly one solution on the manifold. When the mean free path is small compared with the box and the cutoff is chosen suitably, the manifold contains solutions out of equilibrium. One of them depends on one space variable and decays at exactly the slowest rate of the linearized equation. For a large mean free path the manifold may consist of Maxwellians only. Together with our earlier relaxation theorem this covers nonnegative data of positive mass and arbitrary size that depend on one space variable and are bounded with velocity decay of order greater than six: for a suitable cutoff every such gas eventually follows one solution of the closed system near its Maxwellian, possibly the Maxwellian itself, with an error that decays at the fixed faster rate. McKean (1969) described fluid mechanics as the motion on an invariant manifold, and Truesdell and Muncaster (1980) conjectured that the solutions of an appropriate class approach solutions that are determined by their fluid fields. To our knowledge, for the nonlinear Boltzmann equation attraction to such solutions out of equilibrium was not known before. Our manifold is a finite-dimensional version of their picture. In the whole space and in periodic boxes of any size, the distribution is a functional of the past fluid fields that is exponentially less sensitive to earlier times, up to an exponentially decaying influence of the initial data, as long as the solution stays close to a Maxwellian. For wave lengths below a fixed multiple of the mean free path the linearized equation has no eigenvalues at all. So for these modes there is no linear closure in terms of the fluid fields at the same time.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/HHGZT.SPQZB}{mathpreprints.org/HHGZT.SPQZB} and \href{https://github.com/david44hello/paper_exact_fluid_dynamics_boltzmann/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 00:30 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25771159}{doi:10.5281/zenodo.25771159} (latest \href{https://doi.org/10.5281/zenodo.25771158}{25771158}) \textperiodcentered{} \href{https://github.com/david44hello/paper_exact_fluid_dynamics_boltzmann/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_exact_fluid_dynamics_boltzmann/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+A gas near equilibrium is described by the Boltzmann equation, which follows the full velocity distribution, or by fluid equations, which follow density, velocity and temperature. Fluid equations are usually derived in the limit of small mean free path. We ask whether the Boltzmann equation contains an exact fluid
+description without any limit.
+
+McKean \cite{McK} described the derivation of fluid mechanics as the construction of an invariant manifold of solutions, parametrized by the fluid fields (see the account in \cite{GK}). Truesdell and Muncaster \cite{TM} called such solutions grossly determined, and conjectured that the solutions of an appropriately defined class approach them. Gorban and Karlin \cite{GK} listed the
+existence of an analytic manifold of this kind for the Boltzmann equation as an open problem. For linear one-dimensional model equations, Carty constructed grossly determined solutions \cite{Carty1} and proposed a mechanism for the decay towards them \cite{Carty}. Sukhtayev and Zumbrun \cite{SZ} proved this decay in norm. For the linearized Boltzmann equation the splitting into fluid modes and a remainder that decays exponentially is classical, see \cite{Ukai,EP} and the account in \cite{CWW}. Sukhtayev and Zumbrun also wrote that, as far as they knew, a decay to grossly determined solutions had not been carried out in any nonlinear setting. They posed the decay as an open problem for any example of a nonlinear kinetic or relaxation system. For the Vlasov--Poisson--Fokker--Planck equation, which is nonlinear but has a linear collision term, Kagei \cite{Kagei} had already constructed finite-dimensional invariant manifolds in similarity variables. Small solutions in the whole space approach them, each with exactly one partner, that is, one solution on the manifold that it approaches. The relation to fluid fields is not studied there. Kogelbauer \cite{Kog} recently constructed a manifold for a nonlinear BGK equation that conserves only the mass, in the whole space, with positivity and Maxwellian bounds. The paper states that attraction is not proved there. For steady flows, invariant manifolds of the Boltzmann equation were studied by Liu and Yu \cite{LY} and by Pogan and Zumbrun \cite{PZ}. Chang, Wang and Wu \cite{CWW} recently compared the macroscopic parts of small solutions of the Boltzmann equation on the line with solutions of the Navier--Stokes equations for large times, for Maxwellian molecules and for hard potentials other than hard spheres.
+
+We consider hard spheres on the unit torus near a Maxwellian. The mass of the gas plays the role of the inverse Knudsen number and is fixed.
+\begin{itemize}
+\item \textbf{Large planar data approach an exact fluid law.} Take nonnegative data with positive mass that depend on one space variable, are bounded with velocity decay of order greater than six, and have any size. After a finite time the solution approaches a solution on a finite-dimensional locally invariant manifold at a fixed exponential rate that is larger than every decay rate
+of the linearized motion on the manifold (Corollary~\ref{cor:planar}).
+\item \textbf{The manifold.} Near every Maxwellian there is a locally invariant manifold of nonnegative states that attracts all nearby three-dimensional solutions in this way. Solutions that start on the manifold and close enough to the Maxwellian stay on the manifold for all time. For each nearby solution there is exactly one solution on the manifold that it approaches at the fixed rate (Theorem~\ref{thm:man}). The rate depends on the Maxwellian, on the velocity weight in the norm and on the cutoff. Approach to other solutions on the manifold at a slower rate is not excluded. If the mean free path is small compared with the box and the cutoff rate $\gamma$ of the slow modes is not too small, it contains solutions out of equilibrium. One of them depends on one space variable and decays at exactly the slowest rate of the linearized equation
+(Proposition~\ref{prop:content}).
+\item \textbf{The fluid fields determine the state.} Let the cutoff rate $\gamma$ be at most a constant times the mass. Then on the manifold finitely many Fourier modes of density, momentum and energy determine the full velocity distribution, and suitable combinations of them solve a closed system of ordinary differential equations. These equations are the conservation laws, with exact fluxes (Proposition~\ref{prop:fluid} and the text after it).
+\item \textbf{Fading memory.} In the whole space and in every periodic box, with the same constants, the distribution at time $t$ is a functional of the fluid fields on $[0,t]$ with exponentially fading memory, up to an influence of the initial data that also decays exponentially, as long as the solution stays close to the Maxwellian (Proposition~\ref{prop:fading}).
+\item \textbf{The limit of the idea.} For wave lengths below a fixed multiple of the mean free path the linearized equation has no eigenvalues at all, neither above the essential spectrum nor inside it. So for these modes, taken one by one, it has no linear closure in terms of the present values of the fluid fields (Theorem~\ref{thm:noclosure}). This holds in the Gaussian Hilbert space and also for functions that decay like a power of the speed of order greater than six (Remark~\ref{rem:poly}). At the linearized level a description by the present fluid fields alone cannot hold for all wave numbers.
+\end{itemize}
+
+\subsection{Idea of the proof}
+Near a Maxwellian $M$ the linearized equation has finitely many slow modes, with decay rates below the cutoff $\gamma$, and everything else decays faster. We look for a manifold over the slow modes. The usual cutoff of the nonlinear term would destroy the positivity of solutions. Instead we add the term $\kappa\bigl((M+2\xi)_+-F\bigr)$ to the Boltzmann equation where the slow part $\xi$ of $F-M$ is not small. Here $\kappa$ is a constant. This term pushes the slow part outward and damps the fast part. It is a nonnegative source minus a multiple of $F$, so nonnegative states stay nonnegative. A contraction argument shows that the endpoints of all solutions of the modified equation that have stayed near $M$ for all negative times form a Lipschitz graph over the slow modes. The manifold is the part of this graph on which the equation was not modified. For its positivity we start the modified equation at a time $-T$ from nonnegative states whose slow parts fill a ball. Since the slow parts are pushed outward, the no-retraction theorem shows that every slow part inside the ball is reached at time $0$, and as $T\to\infty$ these nonnegative solutions converge to the graph.
+
+The solution on the manifold that belongs to a given nearby solution is found by a second contraction argument, among functions whose distance to the given solution decays at a fixed rate that is larger than the rates of all slow modes. Two different solutions on the manifold cannot approach each other that fast, so there is only one. The fluid fields determine the states on the manifold for the following reason. For wave numbers that are small compared with the mass, a slow mode without density, momentum and energy would have to grow too fast backward in time. For all other wave numbers the decay rates are at least a constant times the mass, so these modes are not slow if $\gamma$ is at most a small multiple of the mass.
+
+If the past of the fluid fields is given, then $F-M$ solves an equation in which they stand as a source and every mode is damped, at a rate that does not depend on the box. This gives the fading memory. For large wave numbers $k$ we write the eigenvalue equation as $(\nu+\lambda+ik\cdot v)u=Ku$ with the collision frequency $\nu$ and an integral operator $K$. The integral of the kernel of $K$ divided by $|\nu+\lambda+ik\cdot v|$ is small for large $|k|$, uniformly in $\lambda\in\mathbb C$, although the denominator may vanish. So no $\lambda$ is an eigenvalue.
+
+\subsection{What is classical and what is not}
+The existence of invariant manifolds and of a unique partner follows a classical pattern, the Lyapunov--Perron method \cite{CLL}. Nonlinear spectral manifolds \cite{FS} and inertial manifolds \cite{FST} are well-known examples for equations of fluid mechanics and for other dissipative equations. Three points need the structure of the Boltzmann equation. The states must be nonnegative, although a small perturbation of a Maxwellian in our norm can be negative at large speeds. We construct the manifold for a
+modified equation that preserves positivity and pushes the slow modes outward. The spectral decomposition is obtained in a space with Gaussian weight, while our solutions decay like a power of the speed. We pass between the two by a splitting of the linearized operator, an idea of Gualdani, Mischler and Mouhot \cite{GMM}. And large data enter the neighborhood of equilibrium by the theorem of \cite{R1}.
+
+\subsection{Limits of the results}
+The size of the neighborhood depends on the box and on the manifold. If the mean free path is large compared with the box and $\gamma$ is at most a constant times the mass, the manifold consists of Maxwellians only, and attraction is the known exponential relaxation. The same is true for a small mean free path if the product of $\gamma$ and the mass is small (Remark~\ref{rem:maxwellians}). In the cases that are covered neither by this nor by Proposition~\ref{prop:content} we do not decide whether the manifold contains other solutions. We do not claim that the manifold is unique, and we prove only Lipschitz regularity and tangency at the Maxwellian. For finite-dimensional systems, finer regularity in the presence of resonances is studied in \cite{KdlL}. In particular we do not decide whether an analytic manifold exists, as asked in \cite{GK}. The manifold has finite dimension, and it is parametrized by finitely many Fourier
+modes and not by arbitrary fluid fields. We do not study the limit of small mean free path.
+
+\subsection{Facts from our earlier paper}\label{sec:facts}
+The Boltzmann equation is $\partial_tF+v\cdot\nabla_xF=Q(F,F)$ on $\T^3\times\R^3$ with $\T=\R/\mathbb Z$. For hard spheres, with $v'=\frac{v+w}2+\frac{|v-w|}2\sigma$ and $w'=\frac{v+w}2-\frac{|v-w|}2\sigma$,
+\[
+Q^+(g,h)(v)=\frac12\int_{\R^3\times\Sph}|v-w|\bigl(g(v')h(w')+h(v')g(w')\bigr)\dd w\dd\sigma,\qquad\nu_g(v)=\int_{\R^3}|v-w|g(w)\dd w,
+\]
+where $\dd\sigma$ is the uniform probability measure on $\Sph$, and $Q(g,h)=Q^+(g,h)-\frac12(g\nu_h+h\nu_g)$. We write $\ang v=(1+|v|^2)^{1/2}$.
+
+We use the following from \cite{R1}. Solutions are measurable and mild, that is, along almost every characteristic they are locally absolutely continuous in time and satisfy the equation in integrated form, and suprema in $(x,v)$ are essential suprema. Integrals over time are taken in $Y$ (defined below) or along characteristics, and are then estimated in the supremum norms. On $\T^3\times\R^3$ and for $q>6$ let $\norm g_q=\sup\ang v^q|g|$. Let $M$ be a Maxwellian with positive mass and temperature, $\nu(v)=\int|v-w|M(w)\dd w$, and
+\[
+Lg=2Q(M,g)=-\nu g+Kg,\qquad Kg=2Q^+(M,g)-M\nu_g .
+\]
+The bilinear bound is
+\begin{equation}\label{eq:B-quad}
+\ang v^q\bigl(Q^+(|g|,|h|)+|g|\nu_{|h|}+|h|\nu_{|g|}\bigr)\le C_q\ang v\,\norm g_q\norm h_q .
+\end{equation}
+\begin{lemma}\label{lem:gainlarge}
+There are $\eta_1\in(0,1/4)$ and $R\ge1$ such that $\ang v^q\bigl(2Q^+(M,g)+M\nu_g\bigr)(v)\le(1-2\eta_1)\nu(v)\norm g_q$ for $g\ge0$ and $|v|\ge R$. The same holds for every larger $R$. We write $K=K_s+K_c$ with $K_s=\mathbf 1_{\{|v|\ge R\}}K$.
+\end{lemma}
+\begin{lemma}[Grad]\label{lem:grad}
+Let $k(v,w)$ be the kernel of $K$ conjugated with $M^{-1/2}$.
+\begin{itemize}
+\item[(i)] $\sup_v\int\frac{\ang v^2}{\ang w^2}|k(v,w)|\dd w<\infty$. For every $N$ there is a bounded kernel $k_N$ with compact support and $\sup_v\int\frac{\ang v^2}{\ang w^2}|k-k_N|\dd w\le1/N$. In \cite{R1} $k_N$ is, after a shift and a scaling of $v$, equal to $k$ times the indicator function of a set $\{|v|\le V,\ |w|\le V',\ |v-w|\ge\kappa\}$. So $|k_N|\le|k|$. The proof also gives $\int|k(v,w)|\dd w\le C\ang v^{-1}$ and, for the same $k_N$, the second bound without the weight. So $K$ is compact on $L^2(M^{-1}\dd v)$.
+\item[(ii)] $-\langle Lg,g\rangle\ge c\int\nu|(1-\mathsf P)g|^2M^{-1}\dd v$ in $L^2(M^{-1}\dd v)$, where $\mathsf P$ is the orthogonal projection onto $\mathrm{span}\{M,v_iM,|v|^2M\}$.
+\end{itemize}
+\end{lemma}
+Let $S(t)$ be the semigroup of $-v\cdot\nabla_x+L$ on $Y$, which is also bounded on $X$ on bounded time intervals. Here $\norm g_X=\sup\ang v^2M^{-1/2}|g|$ and $Y=L^2(\T^3\times\R^3;M^{-1}\dd x\dd v)$.
+\begin{lemma}[Linear decay]\label{lem:linear}
+$\norm{S(t)g}_X\le Ce^{-\lambda_0t}\norm g_X$ if $g$ has zero total mass, momentum and energy. The proof in \cite{R1} first shows decay in $Y$ and then uses Duhamel's formula twice to pass to $X$.
+\end{lemma}
+\begin{proposition}[Stability]\label{prop:near}
+There are $r_0,\lambda>0$ such that for measurable $h_0\ge0$ with $\norm{h_0-M}_q\le r_0$ the Boltzmann equation on $\T^3$ has a global solution $h\ge0$, unique among nonnegative solutions that are bounded in $\norm\cdot_q$ on bounded time intervals, and $\norm{h(t)-M_h}_q\le Ce^{-\lambda t}\norm{h_0-M_h}_q$, where $M_h$ is the Maxwellian with the mass, momentum and energy of $h_0$.
+\end{proposition}
+On a finite time interval two nonnegative solutions with the same initial datum are equal if both are bounded in $\norm\cdot_q$ there \cite[Lemma 5.3]{R1}.
+\begin{theorem}[Large planar data]\label{thm:B}
+Let $f_0=f_0(x_1,v)\ge0$ be measurable with positive mass and $\norm{f_0}_p<\infty$ for some $p>6$. Then the Boltzmann equation has exactly one nonnegative solution with datum $f_0$ that is bounded in $\norm\cdot_p$ on bounded time intervals. It is global and satisfies $\norm{f(t)-\Meq}_p\le Ce^{-\lambda t}$, where $\Meq$ is the Maxwellian with the mass, momentum and energy of $f_0$.
+\end{theorem}
+
+\section{An invariant manifold of fluid states}\label{sec:manifold}
+
+Fix a Maxwellian $M$ on $\R^3$ with positive mass and temperature and a weight $q>6$. Write $\norm\cdot=\norm\cdot_q$ on $\T^3\times\R^3$, let $L^\infty(\ang v^q)$ be the space of measurable functions for which this norm is finite, and let $\nu_0=\inf\nu$. A \emph{source} is a measurable $N$ with
+$\ang v^q|N|\le n\,\nu(v)$ almost everywhere for some finite $n$, and $\norm N_*$ is the least such $n$. By \eqref{eq:B-quad}, $\norm{Q(g,h)}_*\le C\norm g\norm h$.
+
+\begin{theorem}[Manifold]\label{thm:man}
+There is $\bar\gamma>0$, depending only on $M$ and $q$, such that the following holds for every $\gamma\in(0,\bar\gamma)$ for which no eigenvalue of $-v\cdot\nabla_x+L$ has real part $-\gamma$. Consider this operator in $Y$ with its natural domain. By its spectrum we mean the one of its complexification. Let $E$ be the finite-dimensional space of real functions that belongs to the eigenvalues with real part above $-\gamma$, that is, the span of the real and imaginary parts of the generalized eigenfunctions, and let $\Pi$ be the spectral projection of $Y$ onto $E$. There are a Euclidean norm $|\cdot|$ on $E$, $\delta>0$ and a Lipschitz map $h:\{\xi\in E:|\xi|<\delta\}\to(1-\Pi)L^\infty(\ang v^q)$ with $h(0)=0$ and $\norm{h(\xi)}=o(|\xi|)$, where $\Pi$ is extended to $L^\infty(\ang v^q)$ by Lemma~\ref{lem:split}, such that
+\[
+\mathfrak M=\{M+\xi+h(\xi):\xi\in E,\ |\xi|<\delta\}
+\]
+has these properties.
+\begin{itemize}
+\item[(i)] Every element of $\mathfrak M$ is nonnegative. All Maxwellians that are close to $M$ in $\norm\cdot$ belong to $\mathfrak M$.
+\item[(ii)] A solution $F\ge0$ of the Boltzmann equation that is bounded in $\norm\cdot$ on bounded time intervals and starts in $\mathfrak M$ stays in $\mathfrak M$ as long as $|\Pi(F(t)-M)|<\delta$. If it starts close enough to $M$, this is for all time.
+\item[(iii)] There are $r>0$ and $\gamma'>0$, larger than $-\mathrm{Re}\,\lambda$ for every eigenvalue $\lambda$ that belongs to $E$, such that for each solution $F\ge0$ that is bounded in $\norm\cdot$ on bounded time intervals and has $\norm{F(0)-M}<r$ there is exactly one solution $F^*$ in $\mathfrak M$ with
+$\sup_{t\ge0}e^{\gamma't}\norm{F(t)-F^*(t)}<\infty$.
+\item[(iv)] $h$ commutes with translations in $x$. So $\mathfrak M$ is invariant under translations in $x$.
+\end{itemize}
+\end{theorem}
+
+By (ii), $\mathfrak M$ is a locally invariant manifold. In (iii) the rate $\gamma'$ is fixed before the partner is chosen. Two different solutions in $\mathfrak M$ cannot approach each other as fast as $e^{-\gamma't}$, and this makes the partner unique. If $F$ approaches a solution in $\mathfrak M$ more slowly than that, then this solution is not the partner of $F$. We do not claim that the manifold is unique. The bound $\bar\gamma=\frac12\eta_1\inf\nu$ comes from the polynomial weight and is not optimal. Modes with rates between $\bar\gamma$ and $\inf\nu$, if there are any, are not covered by the theorem.
+The theorem says something new only if $E$ contains more than the conserved quantities. Proposition~\ref{prop:content} shows that this is so when the mass is large, that is, when the mean free path is small compared with the box, and $\gamma\ge C_*/\rho$, where $\rho$ is the mass. A smaller $\gamma$ may exclude all modes that are not conserved.
+
+\subsection{The linear equation with a source}
+
+On $Y$ the operator $\mathbf 1_{\{|v|\ge R\}}K$ tends to $0$ in norm as $R\to\infty$, because $K$ is compact on $L^2(M^{-1}\dd v)$ and acts for each $x$ separately. We fix $R$ in the definition of $K_s$ so large that the semigroup $U(t)$ of $-v\cdot\nabla_x-\nu+K_s$ on $Y$ decays faster than $e^{-\bar\gamma t}$, where $\bar\gamma=\frac12\eta_1\nu_0$. Let
+$U_0(t)g(x,v)=e^{-\nu(v)t}g(x-tv,v)$.
+
+Let $N(t)$, $t\in[t_0,t_1]$, be sources, jointly measurable in $(t,x,v)$, with $\sup_t\norm{N(t)}_*<\infty$, let $\vartheta\ge0$ be a bounded measurable function of time, and let $\norm{g_0}<\infty$. Consider
+\begin{equation}\label{eq:lin}
+\partial_tg+v\cdot\nabla_xg=Lg-\vartheta g+N,\qquad g(t_0)=g_0 .
+\end{equation}
+A source need not have a finite norm $\norm\cdot$, and its cutoffs in $v$ converge only almost everywhere. We say that $g_n\to g$ \emph{boundedly} if $g_n\to g$ almost everywhere and $\sup_n\norm{g_n}<\infty$. For sources we use the same word with $\norm\cdot_*$. For data and sources that do not lie in $Y$ the terms with $U$ in the next lemma are defined by the series in its proof.
+
+\begin{lemma}\label{lem:lin}
+\begin{itemize}
+\item[(i)] Equation \eqref{eq:lin} has exactly one mild solution that is bounded in $\norm\cdot$. It is $g=W+Z$ with
+\begin{align*}
+W(t)&=e^{-\int_{t_0}^t\vartheta}U(t-t_0)g_0+\int_{t_0}^te^{-\int_s^t\vartheta}U(t-s)N(s)\dd s,\\
+Z(t)&=\int_{t_0}^te^{-\int_\tau^t\vartheta}S(t-\tau)K_cW(\tau)\dd\tau .
+\end{align*}
+\item[(ii)] Let $0\le\beta\le\eta_1\nu_0$. Then $\norm{W(t)}\le C\bigl(e^{-\beta(t-t_0)}\norm{g_0}+\sup_{t_0<s<t}e^{-\beta(t-s)}\norm{N(s)}_*\bigr)$ and $\norm{K_cW(t)}_X\le C\norm{W(t)}$. The constant does not depend on $\vartheta,t_0,t_1$, and for $t=t_0$ the supremum is zero.
+\item[(iii)] If $g_0^n\to g_0$ boundedly, $N^n(t)\to N(t)$ boundedly for each $t$, and the bounds are uniform in $t$, then for each $t$ a subsequence of the solutions $g^n(t)$ converges boundedly to $g(t)$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+For $g\ge0$ let $K_s^+g=\mathbf 1_{\{|v|\ge R\}}(2Q^+(M,g)+M\nu_g)$. Then $|K_sg|\le K_s^+|g|$, and Lemma~\ref{lem:gainlarge} is a bound for $K_s^+$. For polynomially bounded data and sources $W$ is defined by the series $\sum_jW_j$ with
+\begin{align*}
+W_0(t)&=e^{-\int_{t_0}^t\vartheta}U_0(t-t_0)g_0+\int_{t_0}^te^{-\int_s^t\vartheta}U_0(t-s)N(s)\dd s,\\
+W_{j+1}(t)&=\int_{t_0}^te^{-\int_s^t\vartheta}U_0(t-s)K_sW_j(s)\dd s .
+\end{align*}
+Let $B(t)=e^{-\beta(t-t_0)}\norm{g_0}+\sup_{t_0<s<t}e^{-\beta(t-s)}\norm{N(s)}_*$. Then $B(s)\le e^{\beta(t-s)}B(t)$ for $s\le t$. Since $\int_{-\infty}^te^{-(\nu-\beta)(t-s)}\nu\dd s\le(1-\eta_1)^{-1}$, we get $\norm{W_j(t)}\le C\varrho_1^jB(t)$ with $\varrho_1=\frac{1-2\eta_1}{1-\eta_1}<1$.
+The same holds for the series with $|g_0|$, $|N|$, $K_s^+$ and $\vartheta=0$, which dominates the first one term by term. So the series converges absolutely almost everywhere, and (ii) holds, because $K_cW$ vanishes for $|v|\ge R$. For (iii) replace $|g_0^n|$ and $|N^n|$ by common multiples of $\ang v^{-q}$ and $\nu\ang v^{-q}$. The
+dominating series is then the same for all $n$, and $W^n(t)\to W(t)$ boundedly by dominated convergence. Therefore $K_cW^n(\tau)\to K_cW(\tau)$ in $Y$ for each $\tau$, and $Z^n(t)\to Z(t)$ in $Y$, with a uniform bound in $X$. This gives (iii).
+
+Since $K$ is bounded on $X$ and on $Y$, Duhamel's formula in $Y$ gives $Z(t)=\int_{t_0}^te^{-\int_s^t\vartheta}U_0(t-s)(KZ+K_cW)(s)\dd s$. By Fubini's theorem the integrand is integrable in time along almost every characteristic. So $Z$ has a representative that solves $\partial_tZ+v\cdot\nabla_xZ=LZ-\vartheta Z+K_cW$ along almost every characteristic, and $W$ solves the equation with $-\nu+K_s$ in place of $L$. So $g=W+Z$ solves \eqref{eq:lin}. The difference $d$ of two bounded solutions solves the homogeneous equation with $d(t_0)=0$. Integrating along characteristics,
+$\sup_{[t_0,t_0+\tau]}\norm d\le(1-2\eta_1+C\tau)\sup_{[t_0,t_0+\tau]}\norm d$. So $d=0$ on short intervals of fixed length, and then on $[t_0,t_1]$.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+Let $\gamma,E,\Pi$ be as in Theorem~\ref{thm:man}, where $E$ and $\Pi$ are taken in $Y$ and $E$ consists of real functions. Then $E\subset X$ is finite-dimensional. There are $0<\gamma_1<\gamma<\gamma_2<\bar\gamma$ with
+\begin{equation}\label{eq:splitX}
+|S(-t)\xi|\le Ce^{\gamma_1t}|\xi|\quad(\xi\in E),\qquad\norm{S(t)(1-\Pi)g}_X\le Ce^{-\gamma_2t}\norm g_X\qquad(t\ge0).
+\end{equation}
+The projection extends to all sources by $\Pi N=\sum_je_j\int N\psi_j\dd x\dd v$ with a basis $e_j$ of $E$ and functions $\psi_j$ with $\int\nu\ang v^{-q}|\psi_j|\dd x\dd v<\infty$. So $|\Pi N|\le C\norm N_*$, and $\Pi$ is continuous under bounded convergence.
+Let $\gamma_1<\gamma'<\gamma_2$, and let $g$ be the solution of \eqref{eq:lin}. Then for almost every $t$
+\begin{equation}\label{eq:slowlin}
+\tfrac{\mathrm d}{\mathrm dt}\Pi g=(-v\cdot\nabla_x+L)\Pi g-\vartheta\Pi g+\Pi N ,
+\end{equation}
+and $(1-\Pi)g$ is the solution of \eqref{eq:lin} with datum $(1-\Pi)g_0$ and source $(1-\Pi)N$. It satisfies
+\begin{equation}\label{eq:source}
+\norm{(1-\Pi)g(t)}\le C\Bigl(e^{-\gamma'(t-t_0)}\norm{(1-\Pi)g_0}+\sup_{t_0<s<t}e^{-\gamma'(t-s)}\norm{N(s)}_*\Bigr),
+\end{equation}
+where $C$ does not depend on $\vartheta,t_0,t_1$.
+\end{lemma}
+\begin{proof}
+\emph{The space $Y$.} We use Vidav's iteration, as in the proof of Lemma~\ref{lem:linear}. Duhamel's formula, used twice, gives $S(t)=\mathcal R(t)+\int_0^t\!\int_0^sU_0(t-s)KU_0(s-s')KS(s')\dd s'\dd s$ with $\norm{\mathcal R(t)}\le C(1+t)e^{-\nu_0t}$. Replace both kernels by the cut kernels of Lemma~\ref{lem:grad}(i), which we call $k_m$ here, and remove the times with $s-s'<\kappa$. For fixed $t$ the error tends to $0$ in operator norm on $Y$ as $m\to\infty$ and $\kappa\to0$. This is Schur's test: $\sup_v\int|k-k_m|\dd w\le1/m$, and $\sup_w\int|k-k_m|\dd v$ is bounded, because $|k_m|\le|k|$ and $k$ is symmetric. In what remains, the
+velocity between the two kernels is replaced by a position, as in the proof of Lemma~\ref{lem:linear}. This gives a bounded kernel on bounded velocities, with finitely many preimages on the torus. So the operator between $U_0(t-s)$ and $S(s')$ is Hilbert--Schmidt, with a bound that is uniform for $s-s'\ge\kappa$. Then the integral over $s$ and $s'$ is Hilbert--Schmidt too. Hence $S(t)-\mathcal R(t)$ is compact. Applying this at multiples of
+$t$, we see that the essential spectral radius of $S(t)$ is at most $e^{-\nu_0t}$. As $\bar\gamma<\nu_0$, the generator has finitely many eigenvalues with real part at least $-\bar\gamma$, each of finite multiplicity, and they determine the part of $S(t)$ outside the disk of radius $e^{-\bar\gamma t}$. Indeed, the spectral subspace of $S(t)$ for $\{|z|\ge e^{-\bar\gamma t}\}$ is finite-dimensional and invariant under all $S(s)$, and on it the generator is a matrix. No real part is equal to $-\gamma$. So we can choose $\gamma_1<\gamma<\gamma_2$ such that all eigenvalues on
+$E$ have real part above $-\gamma_1$ and all others have real part below $-\gamma_2$. This gives the first bound in \eqref{eq:splitX}, and the second one in $Y$, with a rate larger than $\gamma_2$.
+
+\emph{The space $X$.} Let $\xi\in E$. Then $\xi(t)=S(t)\xi$ is defined for all $t\le0$ and is at most $Ce^{\gamma_1|t|}$ in $Y$. Since $\gamma_1<\nu_0$, Duhamel's formula from $-\infty$, used twice, gives
+\[
+\xi(t)=\int_{-\infty}^t\int_{-\infty}^sU_0(t-s)KU_0(s-s')K\xi(s')\dd s'\dd s\qquad(t\le0).
+\]
+Replace both kernels by $k_m$ and remove the times with $s-s'<\kappa$, as in the second part of the proof of Lemma~\ref{lem:linear}. This writes the right side as $\mathcal A\xi+\mathcal B\xi$. For $m$ large and $\kappa$ small $\mathcal A$ has norm at most $\frac12$ in the space with norm $\sup_{t\le0}e^{-\gamma_1|t|}\norm{\xi(t)}_X$ and
+also in the space with norm $\sup_{t\le0}e^{-\gamma_1|t|}\norm{\xi(t)}_Y$, and $\mathcal B$ maps the second space to the first. So $\xi=\sum_n\mathcal A^n\mathcal B\xi$ lies in the first space, and $E\subset X$. Now let $g\in X$. Since $\dim E<\infty$, $\norm{\Pi g}_X\le C\norm{\Pi g}_Y\le C\norm g_X$. The second part of the
+proof of Lemma~\ref{lem:linear}, applied to $S(t)(1-\Pi)g$ with the rate $\gamma_2<\nu_0$, gives the last bound in \eqref{eq:splitX}.
+
+\emph{The projection on sources.} For $g\in Y$ we have $S(t)g=U(t)g+\int_0^tS(t-r)K_cU(r)g\dd r$. Apply $S(-t)\Pi$ and let $t\to\infty$. Since $U(t)$ decays in $Y$ faster than $e^{-\gamma_1t}$,
+\[
+\Pi g=\int_0^\infty S(-r)\,\Pi K_c\,U(r)g\dd r .
+\]
+If also $\norm g<\infty$, then $\norm{K_cU(r)g}_X\le Ce^{-\bar\gamma r}\norm g$ by Lemma~\ref{lem:lin}(ii), and $\bar\gamma>\gamma_1$ gives $|\Pi g|\le C\norm g$.
+
+Now let $N$ be a source that does not depend on time and vanishes for $|v|>n$, and let $w=\int_0^\infty U(r)N\dd r$. The integral converges in $Y$. Lemma~\ref{lem:lin}(ii) bounds the integrals over finite times, and a subsequence of them converges almost everywhere. So $\norm w\le C\norm N_*$. In $Y$ we have $(-v\cdot\nabla_x-\nu+K_s)w=-N$, that is, $(-v\cdot\nabla_x+L)w=K_cw-N$. Apply $\Pi$, which commutes with the generator:
+\[
+\Pi N=\Pi K_cw-(-v\cdot\nabla_x+L)\Pi w,\qquad\text{so}\qquad|\Pi N|\le C\norm w\le C\norm N_* .
+\]
+On $Y$ the projection has the form $\Pi g=\sum_je_j\int g\psi_j\dd x\dd v$ with $\psi_jM^{1/2}\in L^2$. Insert $N=\mathrm{sgn}(\psi_j)\nu\ang v^{-q}\mathbf 1_{\{|v|\le n\}}$ and let $n\to\infty$. This gives $\int\nu\ang v^{-q}|\psi_j|\dd x\dd v\le C$. So the formula defines $\Pi N$ for every source, and dominated convergence shows the continuity.
+
+\emph{Solutions of \eqref{eq:lin}.} Let first $g_0$ and $N(t)$ vanish for $|v|>n$. Then they are bounded in $Y$, and in $Y$ we also have
+\[
+g(t)=e^{-\int_{t_0}^t\vartheta}S(t-t_0)g_0+\int_{t_0}^te^{-\int_s^t\vartheta}S(t-s)N(s)\dd s .
+\] Applying $\Pi$ gives \eqref{eq:slowlin}. In general cut off $g_0$ and $N(t)$ at $|v|=n$ and let $n\to\infty$ in the integrated form of
+\eqref{eq:slowlin}, using Lemma~\ref{lem:lin}(iii) and the continuity of $\Pi$. Here the projections converge for the whole sequence, because each subsequence has a further subsequence with the same limit. By \eqref{eq:slowlin}, $\Pi g$ solves \eqref{eq:lin} with datum $\Pi g_0$ and source $\Pi N$. So $(1-\Pi)g$ solves it with $(1-\Pi)g_0$ and $(1-\Pi)N$, and $\norm{(1-\Pi)N}_*\le C\norm N_*$.
+
+For \eqref{eq:source} we may therefore assume that $\Pi g_0=0$ and $\Pi N(t)=0$. Then $\Pi g=0$, and $g=(1-\Pi)W+(1-\Pi)Z$ with
+\[
+(1-\Pi)Z(t)=\int_{t_0}^te^{-\int_\tau^t\vartheta}S(t-\tau)(1-\Pi)K_cW(\tau)\dd\tau ,
+\]
+because $K_cW(\tau)\in X$. By Lemma~\ref{lem:lin}(ii) and \eqref{eq:splitX},
+\[
+\norm{g(t)}\le C\norm{W(t)}+C\int_{t_0}^te^{-\gamma_2(t-\tau)}\norm{W(\tau)}\dd\tau .
+\]
+Let $B(t)$ be the bracket in \eqref{eq:source}. Lemma~\ref{lem:lin}(ii) with $\beta=\gamma'$ gives $\norm{W(\tau)}\le CB(\tau)\le Ce^{\gamma'(t-\tau)}B(t)$, and
+$\gamma_2>\gamma'$.
+\end{proof}
+
+\emph{Solutions with a past.} Let the sources $N(t)$ and $\vartheta\ge0$ be given on $(-\infty,t_1]$ and bounded. If $\zeta$ is a bounded solution of \eqref{eq:lin} on $(-\infty,t_1]$ with source $(1-\Pi)N$ and $\Pi\zeta=0$, then \eqref{eq:source} with $t_0\to-\infty$ gives
+\begin{equation}\label{eq:past}
+\norm{\zeta(t)}\le C\sup_{s<t}e^{-\gamma'(t-s)}\norm{N(s)}_* .
+\end{equation}
+There is exactly one such $\zeta$. It is the limit of the solutions with datum $0$ at time $-n$, since those that start at $-n$ and at $-m$ with $m\ge n$ differ by at most $Ce^{-\gamma'(t+n)}$ for $t\ge-n$.
+
+We choose a Euclidean norm $|\cdot|$ on $E$ that is invariant under translations in $x$ and satisfies
+\begin{equation}\label{eq:adapted}
+\langle(-v\cdot\nabla_x+L)\xi,\xi\rangle\ge-\gamma_1|\xi|^2 .
+\end{equation}
+To find it, take any Euclidean norm $|\cdot|_0$ on $E$ and put $|\xi|^2=\int_0^\infty e^{-2\gamma_1r}|S(-r)\xi|_0^2\dd r$. The integral converges, because all eigenvalues on $E$ have real part above $-\gamma_1$. The derivative of $e^{2\gamma_1t}|S(t)\xi|^2$ at $t=0$ is $|\xi|_0^2\ge0$, which is \eqref{eq:adapted}. Now average the square of this norm over all translations. This makes it invariant and keeps \eqref{eq:adapted}, because the generator commutes with translations. All norms on $E$ are equivalent, and the cutoff below uses this one.
+
+\subsection{A modified equation}
+
+Let $\theta(\xi)=\theta_0(|\xi|/\delta)$ with a function $\theta_0$, fixed once and for all, that is smooth and nondecreasing, $\theta_0=0$ on $[0,1]$ and $\theta_0=1$ on $[2,\infty)$. Put $\kappa=\gamma_1+2$ and $G(\xi)=(M+2\xi)_+$. For $F=M+f$ let $\xi=\Pi f$ and $\zeta=(1-\Pi)f$.
+Consider
+\begin{equation}\label{eq:mod}
+\partial_tF+v\cdot\nabla_xF=Q(F,F)+\kappa\,\theta(\xi)\bigl(G(\xi)-F\bigr)
+\end{equation}
+and the region $\mathcal B=\{|\xi|\le3\delta,\ \norm\zeta\le\delta\}$. For $|\xi|\le\delta$ this is the Boltzmann equation.
+
+Let $\varrho(\xi)=G(\xi)-M-2\xi=(M+2\xi)_-\ge0$. Functions $\xi\in E$ satisfy $|\xi(x,v)|\le C|\xi|\ang v^{-2}M^{1/2}$. So for $|\xi|\le C'\delta$ the function $\varrho(\xi)$ vanishes for $|v|\le R_\delta$, where $R_\delta\to\infty$ as $\delta\to0$, and
+\begin{equation}\label{eq:rho}
+\norm{\varrho(\xi)}\le\omega(\delta)\,\delta,\qquad\norm{\varrho(\xi)-\varrho(\bar\xi)}\le\omega(\delta)|\xi-\bar\xi|,\qquad\omega(\delta)\to0 .
+\end{equation}
+Here and below $\omega(\delta)$ denotes a quantity that tends to $0$ with $\delta$. By Lemma~\ref{lem:split}, \eqref{eq:mod} is equivalent to
+\begin{equation}\label{eq:slowfast}
+\begin{aligned}
+\dot\xi&=(-v\cdot\nabla_x+L)\xi+\kappa\theta(\xi)\xi+\Pi N,\\
+\partial_t\zeta&=(-v\cdot\nabla_x+L)\zeta-\kappa\theta(\xi)\zeta+(1-\Pi)N,
+\end{aligned}
+\qquad N=N(\xi,\zeta)=Q(f,f)+\kappa\theta(\xi)\varrho(\xi),
+\end{equation}
+where the second line is \eqref{eq:lin} with $\vartheta=\kappa\theta(\xi(t))$ and $\Pi\zeta=0$. Let $C'$ be fixed and let $|\xi|+\norm\zeta\le C'\delta$, and the same for $\bar\xi,\bar\zeta$. Since $\theta$ has Lipschitz constant $C/\delta$ and by \eqref{eq:rho},
+\begin{equation}\label{eq:N}
+\norm N_*\le\omega(\delta)\delta,\qquad\norm{N-\bar N}_*\le\omega(\delta)\bigl(|\xi-\bar\xi|+\norm{\zeta-\bar\zeta}\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:mod}
+For $\delta$ small the following hold, with $c,\tau>0$ that depend only on $M,q,\gamma$.
+\begin{itemize}
+\item[(i)] Let $|\xi(0)|\le3\delta$ and $\norm{\zeta(0)}\le c\,\delta$. Then \eqref{eq:mod} has a solution up to the first time $t_*$ with $|\xi(t_*)|=3\delta$ and for a time $\tau$ longer, that is, on $[0,t_*+\tau]$. If there is no such time, it exists for all $t\ge0$. On this interval $\norm{\zeta(t)}\le C\norm{\zeta(0)}+\omega(\delta)\delta\le\delta$. Also $\norm{F(t)-M}\le4C_3\delta$ with the constant $C_3$ from the proof. The solution is unique among solutions with this last bound, and it depends continuously on the datum in $\norm\cdot$, uniformly on bounded time intervals on which the solutions exist. If $F(0)\ge0$ then $F\ge0$.
+\item[(ii)] For a solution of \eqref{eq:mod} and almost every $t$ with $2\delta\le|\xi(t)|\le4\delta$ and $\norm{\zeta(t)}\le\delta$ we have $\frac{\mathrm d}{\mathrm dt}|\xi|^2\ge2|\xi|^2$.
+\item[(iii)] The vector field $V(\xi)=(-v\cdot\nabla_x+L)\xi+\kappa\theta(\xi)\xi$ satisfies $\langle V(\xi)-V(\bar\xi),\xi-\bar\xi\rangle\ge-\gamma_1|\xi-\bar\xi|^2$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(iii) The derivative of $\xi\mapsto\theta(\xi)\xi$ is $\theta\,\mathrm{Id}+\theta_0'\,\xi\otimes\xi/(\delta|\xi|)\ge0$, where the second term vanishes near $\xi=0$. Use \eqref{eq:adapted}. (ii) Here $\theta=1$, and $\frac12\frac{\mathrm d}{\mathrm dt}|\xi|^2\ge(\kappa-\gamma_1)|\xi|^2-\omega(\delta)\delta|\xi|\ge|\xi|^2$ by \eqref{eq:adapted} and \eqref{eq:N}.
+
+(i) Let $\epsilon=2C_3\delta$, where $C_3$ is such that $F\in\mathcal B$ implies $\norm{F-M}\le C_3\delta$.
+
+\emph{A short time.} Let $\norm{F(0)-M}\le\epsilon$. As in the proof of Proposition~\ref{prop:near}, let $k_0=M$ and solve
+\[
+\partial_tk_{n+1}+v\cdot\nabla_xk_{n+1}+(\nu_{k_n}+\kappa\theta_n)k_{n+1}=Q^+(k_n,k_n)+\kappa\theta_nG_n,\qquad k_{n+1}(0)=F(0),
+\]
+with $\theta_n=\theta(\xi_n)$, $G_n=G(\xi_n)$ and $\xi_n=\Pi(k_n-M)$. If $F(0)\ge0$, then all $k_n\ge0$. Suppose that $\norm{k_n-M}\le2\epsilon$ on $[0,\tau]$. The equation for $k_{n+1}-M$ has the same right side as in Proposition~\ref{prop:near}, plus $\kappa\theta_n(G_n-M)$, which is at most $C\epsilon$ in $\norm\cdot$ and adds at most
+$C\tau\epsilon$. So $\norm{k_{n+1}-M}\le2\epsilon$ on $[0,\tau]$ if $\tau$ is small. The difference $e_{n+1}=k_{n+2}-k_{n+1}$ solves
+\begin{align*}
+(\partial_t+v\cdot\nabla_x+\nu_{k_{n+1}}+\kappa\theta_{n+1})e_{n+1}={}&Q^+(e_n,k_{n+1}+k_n)-k_{n+1}\nu_{e_n}\\
+&+\kappa\theta_{n+1}(G_{n+1}-G_n)+\kappa(\theta_{n+1}-\theta_n)(G_n-k_{n+1}).
+\end{align*}
+The first line is treated as in Proposition~\ref{prop:near}. In the last term the factor $C/\delta$ from $\theta$ meets $\norm{G_n-k_{n+1}}\le C\epsilon\le C\delta$. So the second line is at most $C\norm{e_n}$ in $\norm\cdot$ and adds at most $C\tau\sup\norm{e_n}$. For $\tau$ small, $\sup_{[0,\tau]}\norm{e_{n+1}}\le(1-\frac{\eta_1}2)\sup_{[0,\tau]}\norm{e_n}$. The limit
+is a solution on $[0,\tau]$ with $\norm{F-M}\le2\epsilon$. The same estimate for the difference of two solutions gives uniqueness and a Lipschitz bound in terms of the data.
+
+\emph{Continuation.} On this interval $\norm{F-M}\le2\epsilon$. Since $\Pi$ is bounded, $|\xi|+\norm\zeta\le C'\delta$ with $C'$ depending on $C_3$, and \eqref{eq:N} holds. The same is true on each later interval of length $\tau$ in this proof, also on the last one. So \eqref{eq:source}, started at time $0$, gives $\norm{\zeta(t)}\le C\norm{\zeta(0)}+\omega(\delta)\delta\le\delta$ for every $t$ in the interval. This does not use that $\norm{\zeta(t)}$ is continuous in time. The slow part is continuous. If $|\xi|<3\delta$ on $[0,\tau]$, then
+$F(\tau)\in\mathcal B$, and we repeat the construction from time $\tau$, with \eqref{eq:source} always started at time $0$. So the solution continues as long as $|\xi|<3\delta$. If $|\xi|$ reaches $3\delta$ at the time $t_*$, then $F(t_*)\in\mathcal B$. We restart once more at $t_*$, and the solution exists up to $t_*+\tau$, with the same bound for $\zeta$.
+\end{proof}
+
+\subsection{Existence}
+
+\begin{proof}[Construction of $h$]
+Let $\mathcal H$ be the set of maps $h$ from $\{|\xi|\le3\delta\}$ to the real functions in $(1-\Pi)L^\infty(\ang v^q)$ with $\norm{h}_\infty\le c\,\delta$ and Lipschitz constant at most $1$. We extend $h$ to $E$ by $h(\xi)=h(3\delta\xi/|\xi|)$ for $|\xi|>3\delta$. This keeps the bound and the Lipschitz constant, because the norm on $E$ is Euclidean. For $h\in\mathcal H$ and $|\xi_0|\le3\delta$ solve the slow equation in \eqref{eq:slowfast} backward in time from
+$\xi(0)=\xi_0$, with $\zeta=h(\xi)$. The proof of Lemma~\ref{lem:mod}(ii) uses only the slow equation and $\norm\zeta\le\delta$, so it applies here, and the solution stays in $\{|\xi|\le3\delta\}$ for all $s\le0$. Let $N(s)=N(\xi(s),h(\xi(s)))$, and let $\zeta$ be the bounded solution on $(-\infty,0]$ of the fast equation in \eqref{eq:slowfast} with this source and this $\xi(s)$. The path $s\mapsto h(\xi(s))$ is continuous in the norm. So it is a locally uniform limit of step functions, and $N(s)$ has a representative that is measurable in all variables. The solution $\zeta$ exists and is unique by \eqref{eq:past}. Put $(\mathcal Th)(\xi_0)=\zeta(0)$.
+
+By \eqref{eq:past} and \eqref{eq:N}, $\norm{\zeta(s)}\le\omega(\delta)\delta$ for all $s\le0$. Take $h,\bar h\in\mathcal H$ and endpoints $\xi_0,\bar\xi_0$, and let $\Delta=|\xi_0-\bar\xi_0|+\omega(\delta)\norm{h-\bar h}_\infty$. Lemma~\ref{lem:mod}(iii), \eqref{eq:N} and Gronwall's inequality give
+\begin{equation}\label{eq:back}
+|\xi(s)-\bar\xi(s)|\le C\Delta e^{\gamma''|s|},\qquad\gamma''=\gamma_1+\omega(\delta)<\gamma' .
+\end{equation}
+The difference $\zeta-\bar\zeta$ solves the fast equation with $\vartheta=\kappa\theta(\xi)$ and the source $(1-\Pi)(N-\bar N)-\kappa(\theta(\xi)-\theta(\bar\xi))\bar\zeta$. In the last term the factor $C/\delta$ from $\theta$ meets $\norm{\bar\zeta}\le\omega(\delta)\delta$. So by \eqref{eq:N} the source is at most $\omega(\delta)(|\xi-\bar\xi|+\norm{h-\bar h}_\infty)$, and \eqref{eq:past} and \eqref{eq:back} give
+$\norm{\mathcal Th(\xi_0)-\mathcal T\bar h(\bar\xi_0)}\le\omega(\delta)\bigl(|\xi_0-\bar\xi_0|+\norm{h-\bar h}_\infty\bigr)$. For $\delta$ small $\mathcal T$ is a contraction of $\mathcal H$. Its fixed point $h$ has Lipschitz constant $\omega(\delta)$ and $\norm h_\infty\le\omega(\delta)\delta$. Since the backward path from $\xi(s)$ is a part of the path from $\xi_0$, we have
+$\zeta(s)=h(\xi(s))$ for all $s\le0$. So the curve $M+\xi(s)+h(\xi(s))$, $s\le0$, solves \eqref{eq:mod}. The norm on $E$ and all operators in this construction commute with translations in $x$, and the fixed point is unique. So $h$ commutes with translations, which is (iv) in Theorem~\ref{thm:man}.
+\end{proof}
+
+\begin{lemma}[Comparison with the graph]\label{lem:comp}
+Let $F$ be a solution of \eqref{eq:mod} on $[-T,0]$ that stays in $\mathcal B$, and let $\bar F$ be the solution on the graph of $h$ with $\bar\xi(0)=\xi(0)$. Fix $\hat\gamma\in(\gamma_1,\gamma')$, and let $\delta$ be so small that $\gamma''<\hat\gamma$. Then $\norm{F(0)-\bar F(0)}\le C\delta e^{-\hat\gamma T}$, and $C$ does not depend on $T$.
+\end{lemma}
+\begin{proof}
+Let $\Delta_1(s)=|\xi(s)-\bar\xi(s)|$ and $\Delta_2(s)=\norm{\zeta(s)-\bar\zeta(s)}$ for $-T\le s\le0$. Integrate the slow equation backward from $s=0$, where $\Delta_1=0$. For the fast equation use \eqref{eq:source} from $-T$, with the source for the difference as in the construction of $h$. Again $\norm{\bar\zeta}\le\omega(\delta)\delta$, because $\bar F$ is on the graph. This gives
+\begin{align*}
+\Delta_1(s)&\le\omega(\delta)\int_s^0e^{\gamma''(r-s)}\Delta_2(r)\dd r,\\
+\Delta_2(s)&\le Ce^{-\gamma'(s+T)}\delta+\omega(\delta)\sup_{-T\le r\le s}e^{-\gamma'(s-r)}\bigl(\Delta_1(r)+\Delta_2(r)\bigr).
+\end{align*}
+Let $A=\sup_se^{\hat\gamma(s+T)}\Delta_2(s)$. The first line gives $\Delta_1(s)\le\omega(\delta)Ae^{-\hat\gamma(s+T)}$, and then the second gives $A\le C\delta+\omega(\delta)A$. So $\norm{F(0)-\bar F(0)}=\Delta_2(0)\le C\delta e^{-\hat\gamma T}$.
+\end{proof}
+
+\begin{proof}[End of the proof of existence]
+Let $F$ be a solution of \eqref{eq:mod} on $(-\infty,0]$ that stays in $\mathcal B$. Lemma~\ref{lem:comp} with $T\to\infty$ gives $\zeta(0)=h(\xi(0))$. So
+\begin{equation}\label{eq:char}
+\text{the graph of $h$ consists of the endpoints of all such solutions.}
+\end{equation}
+Here we mean the whole graph over $\{|\xi|\le3\delta\}$, which belongs to \eqref{eq:mod}. The manifold $\mathfrak M$ is its part over $\{|\xi|<\delta\}$, where \eqref{eq:mod} is the Boltzmann equation. This gives the first claim in (ii) of Theorem~\ref{thm:man}. Continue a solution forward from the graph by Lemma~\ref{lem:mod}(i), join it to its past on the graph, and apply \eqref{eq:char} at the later time. So this solution stays on the graph. In the next subsection we show that the elements of $\mathfrak M$ are nonnegative. So the solution is nonnegative, and since nonnegative bounded solutions on finite time intervals are unique (Section~\ref{sec:facts}), every solution as in (ii) is equal to it. The last claim in (ii) then follows from Proposition~\ref{prop:near}. Constant solutions satisfy \eqref{eq:char}. So $\mathfrak M$ contains all
+Maxwellians near $M$, and $h(0)=0$.
+
+\emph{Tangency.} Let $|\xi_0|$ be small. While $|\xi(s)|\le\delta$ we have $N=Q(f,f)$ and $\norm{N}_*\le C(|\xi|+\norm{h(\xi)})^2$. By \eqref{eq:back} with $\bar\xi=0$, $|\xi(s)|\le\min\{C|\xi_0|e^{\gamma''|s|},3\delta\}$. Since $\norm{h(\xi)}\le|\xi|$, \eqref{eq:past} gives
+\[
+\norm{h(\xi_0)}\le C\sup_{s\le0}e^{-\gamma'|s|}\min\{|\xi_0|e^{\gamma''|s|},\delta\}^2+C\delta\Bigl(\frac{|\xi_0|}\delta\Bigr)^{\gamma'/\gamma''},
+\]
+where the last term bounds the times at which $|\xi(s)|>\delta$. Both terms are $O(|\xi_0|^{\min\{2,\gamma'/\gamma''\}})$ for fixed $\delta$, and $\gamma'>\gamma''$.
+\end{proof}
+
+\subsection{Positivity}
+
+\begin{proof}[Proof that $M+\xi_0+h(\xi_0)\ge0$ for $|\xi_0|<3\delta$]
+Let $T>0$. For $\beta\in E$ with $|\beta|\le3\delta$ start \eqref{eq:mod} at time $-T$ from $F_\beta=(M+\beta')_+$, where $\beta'\in E$ is chosen such that $\Pi(F_\beta-M)=\beta$. Since $F_\beta-M=\beta'+(M+\beta')_-$, this means $\beta'=\beta-\Pi(M+\beta')_-$. As in \eqref{eq:rho}, the last term is at most $\omega(\delta)\delta$ with Lipschitz constant $\omega(\delta)$
+on $\{|\beta'|\le4\delta\}$. So there is a unique solution $\beta'$ in this ball. It depends continuously on $\beta$, and $\norm{(1-\Pi)(F_\beta-M)}\le\omega(\delta)\delta$. By Lemma~\ref{lem:mod} the solution is nonnegative and stays in $\mathcal B$ until $|\xi|$ exceeds $3\delta$.
+
+Let $\Phi(\beta)$ be the value of $\xi$ at time $0$, or at the first time $t_*$ at which $|\xi|=3\delta$, if $t_*\le0$. For $|\beta|=3\delta$ we have $t_*=-T$ and $\Phi(\beta)=\beta$. We show that $\Phi$ is continuous. Let $t_*\le0$ belong to $\beta_0$. By Lemma~\ref{lem:mod}(i) its solution exists up to the time $t_*+\tau$, and by Lemma~\ref{lem:mod}(ii) $|\xi|$ increases at a definite rate as long as it is between $2\delta$ and $4\delta$.
+So $|\xi|<3\delta$ before $t_*$ and $|\xi|>3\delta$ shortly after $t_*$. For $\beta$ near $\beta_0$ the solutions exist up to the time $t_*+\frac\tau2$ and stay close to the one of $\beta_0$. To see this, use the continuous dependence on the datum up to the time $t'=\max\{-T,t_*-\frac\tau2\}$. At this time $\norm{F-M}\le\epsilon$ for all of them, and we take one short step of length $\tau$ from $t'$ as in the proof of Lemma~\ref{lem:mod}(i). So solutions with nearby data reach $3\delta$ at nearby times and at nearby points. If $t_*=0$, they may also stay below $3\delta$ on $[-T,0]$, and then their value $\xi(0)$ is close to the one of the given solution. If $|\xi|<3\delta$ on $[-T,0]$, this also holds for nearby data. So $\Phi$ is a continuous map of the closed ball to itself that is the identity on the
+boundary. By the no-retraction theorem $\Phi$ is onto. Since $|\xi_0|<3\delta$, there is $\beta$ whose solution $F$ stays in $\mathcal B$ on $[-T,0]$ and has $\xi(0)=\xi_0$.
+
+By Lemma~\ref{lem:comp}, $\norm{F(0)-(M+\xi_0+h(\xi_0))}\le C\delta e^{-\hat\gamma T}$. Here $F(0)\ge0$, and $T$ is arbitrary.
+\end{proof}
+
+\begin{remark}
+Positivity does not follow from smallness. A small perturbation in $\norm\cdot$ may be negative at large speeds, and along a characteristic the Boltzmann flow of $F$ keeps the part $e^{-\int_0^t\nu_F}$ of it, which can exceed $M(v)$ in size.
+\end{remark}
+
+\subsection{Attraction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:man}(iii)]
+Let $F=M+f$ be a solution with $\norm{F(0)-M}<r$. By Proposition~\ref{prop:near}, $\norm{f(t)}\le Cr$ for all $t$. We look for $F^*=F+g$ in the space of jointly measurable functions $g$, with representatives that are continuous in $t$ along almost every characteristic, and with the norm $|||g|||=\sup_{t\ge0}e^{\gamma't}(|\Pi g|+\norm{(1-\Pi)g})$. This space is complete: outside of one null set of characteristics a Cauchy sequence converges uniformly at all rational times, and hence at all times. Let
+$\Gamma=Q(f+g,f+g)-Q(f,f)$, so $\norm{\Gamma}_*\le C(r+\norm g)\norm g$. The function $F+g$ solves the Boltzmann equation if and only if $g$ solves \eqref{eq:lin} with $\vartheta=0$ and the source $\Gamma$. We need a solution that decays and has $F^*(0)\in\mathfrak M$. By Lemma~\ref{lem:split} this means
+\begin{equation}\label{eq:shadow}
+\Pi g(t)=-\int_t^\infty S(t-s)\,\Pi\Gamma(s)\dd s,\qquad(1-\Pi)g(0)=h(\Pi f(0)+\Pi g(0))-(1-\Pi)f(0),
+\end{equation}
+and that $(1-\Pi)g$ solves \eqref{eq:lin} with $\vartheta=0$ and the source $(1-\Pi)\Gamma$. The integral converges, since $S(t-s)$ on $E$ grows at most like $e^{\gamma_1(s-t)}$ and $\gamma'>\gamma_1$. These conditions define a map $g\mapsto\hat g$: on the left sides stands $\hat g$, and $\Gamma$ and the right sides are computed from $g$. The Lipschitz constant of $h$ is $\omega(\delta)$. By \eqref{eq:source} the map is a contraction in a ball
+$\{|||g|||\le Cr\}$, if $\delta$ and then $r$ are small. Its fixed point gives a mild solution $F^*=F+g$ of the Boltzmann equation with $F^*(0)\in\mathfrak M$. We do not know yet that $F^*\ge0$, so we cannot use (ii). But $\norm{F^*(t)-M}\le Cr$ for all $t\ge0$. So if $r$ is small, depending on $\delta$, then $|\Pi(F^*(t)-M)|<\delta$ for all $t\ge0$, and $F^*$ satisfies the bounds in Lemma~\ref{lem:mod}(i). By the uniqueness there it is the solution that is constructed there from the datum $F^*(0)$. We have seen in the proof of (ii) that this solution stays on the graph. So $F^*$ stays in $\mathfrak M$, and in particular $F^*\ge0$.
+
+\emph{Uniqueness.} Let $F_1^*,F_2^*$ be two solutions in $\mathfrak M$ with $\sup_{t\ge0}e^{\gamma't}\norm{F-F_i^*}<\infty$, and let $\xi_1,\xi_2$ be their slow parts. Then $|\xi_1(t)-\xi_2(t)|\le C_4e^{-\gamma't}$ for all $t\ge0$, with some $C_4$. Both solve the slow equation in \eqref{eq:slowfast} with $\zeta=h(\xi)$. So \eqref{eq:back} with $\bar h=h$, applied on $[0,t]$ backward from the time $t$, gives
+\[
+|\xi_1(0)-\xi_2(0)|\le Ce^{\gamma''t}|\xi_1(t)-\xi_2(t)|\le CC_4e^{-(\gamma'-\gamma'')t}\qquad\text{for all }t\ge0 .
+\]
+Hence $\xi_1(0)=\xi_2(0)$, so $F_1^*(0)=F_2^*(0)$, and $F_1^*=F_2^*$ by the uniqueness on finite time intervals (Section~\ref{sec:facts}).
+\end{proof}
+
+\subsection{The fluid fields determine the state}
+
+For $g=g(x,v)$ let $\mathsf m_k(g)\in\mathbb C^5$ be the moments of $1,v,|v|^2$ of the Fourier coefficient of $g$ at $k\in2\pi\mathbb Z^3$.
+
+\begin{proposition}\label{prop:fluid}
+Let $\rho$ be the mass of $M$. There is $c_*>0$, depending only on the temperature of $M$, such that the following holds for every $\gamma\le c_*\rho$ that is as in Theorem~\ref{thm:man}. There is a finite set $\mathcal K\subset2\pi\mathbb Z^3$ such that $E$ only has Fourier modes in $\mathcal K$, and the map
+$\xi\mapsto(\mathsf m_k(\xi))_{k\in\mathcal K}$ is injective on $E$. If $\delta$ is chosen small enough in the construction of $h$, the elements $F$ of $\mathfrak M$ are Lipschitz functions of $(\mathsf m_k(F))_{k\in\mathcal K}$.
+\end{proposition}
+So on $\mathfrak M$ finitely many Fourier modes of density, momentum and energy determine the full velocity distribution. The same is true on $\mathfrak M$ for density, velocity and temperature. Indeed, near $M$ these three fields are a smooth function of the densities of mass, momentum and energy at the same point $x$. The derivative of this function at the constant state $M$ is an invertible matrix, which commutes with the projections to Fourier modes. On $\mathfrak M$ the remainder is a map from $F$ to $L^\infty$ with a small Lipschitz constant. So the argument at the end of the next proof applies again. At a given wave number only some of the five branches may be slower than $\gamma$, so there can be more fluid modes than dimensions of $E$. The fluid modes of states in $\mathfrak M$ then lie
+on a Lipschitz graph. One can choose $\dim E$ real linear combinations of the real and imaginary parts of the $\mathsf m_k(F)$ as coordinates (see the end of the proof), and these solve a closed autonomous system of ordinary differential equations with Lipschitz right side. Indeed, by the conservation laws the time derivative of a moment in $\mathsf m_k(F)$ is a linear functional of the fluxes of mass, momentum and energy of $F$. These fluxes are functions of $x$, and they are bounded linear functions of $F$ from the norm $\norm\cdot$ to $L^\infty$, because $q>6$,
+and $F$ is a Lipschitz function of the coordinates. So the closed system consists of the conservation laws themselves, with exact fluxes in terms of the fluid modes.
+\begin{proof}
+A shift of the velocities adds an imaginary constant to the generator at each Fourier mode. So we may assume that $M$ is centered. Let $\rho=1$ first, and let $B_\ell=L-i\ell\cdot v$ on $Y_0=L^2(M^{-1}\dd v)$ for $\ell\in\R^3$, with norm $\norm\cdot_0$. By Lemma~\ref{lem:grad}(ii) there is $c_1>0$ with
+$-\langle Lg,g\rangle\ge c_1\norm{(1-\mathsf P)g}_0^2$.
+
+\emph{Small $\ell$.} We claim that there is $\ell_0>0$ such that for $|\ell|\le\ell_0$ the following holds. If $V\subset Y_0$ is finite-dimensional and invariant under $e^{tB_\ell}$, and all eigenvalues of $B_\ell$ on $V$ have real part above $-c_1/4$, then $\mathsf P$ is injective on $V$. Let $0\ne\varphi\in V$ with
+$\mathsf P\varphi=0$, and let $\varphi(t)=e^{tB_\ell}\varphi$ for $t\le0$, $a=\norm{\mathsf P\varphi(t)}_0$ and $b=\norm{(1-\mathsf P)\varphi(t)}_0$. Since $\ell\cdot v$ is real and $\norm{\ell\cdot v\,\mathsf P}\le C|\ell|$ as an operator on $Y_0$,
+\[
+\tfrac12\tfrac{\mathrm d}{\mathrm dt}b^2\le-c_1b^2+C|\ell|ab,\qquad\tfrac12\bigl|\tfrac{\mathrm d}{\mathrm dt}a^2\bigr|\le C|\ell|ab .
+\]
+For small $|\ell|$ this gives $\frac{\mathrm d}{\mathrm dt}(b^2-a^2)<0$ as long as $b\ge a$ and $b>0$. At $t=0$ we have $b>a=0$. So $b\ge a$ for all $t\le0$, and $b(t)\ge e^{c_1|t|/2}b(0)$. This contradicts the bound $C(1+|t|)^me^{c_1|t|/4}$ for $\varphi(t)$ in $V$.
+
+\emph{A lower bound for the rates.} Let $B_\ell\varphi=\lambda\varphi$ with $\norm\varphi_0=1$, and let $\epsilon=\norm{\nu^{1/2}(1-\mathsf P)\varphi}_0$. Then $(\lambda+i\ell\cdot v)\varphi=L(1-\mathsf P)\varphi$. In the norm $\norm{\nu^{-1/2}\,\cdot\,}_0$ the right side is at most $C\epsilon$, and $(\lambda+i\ell\cdot v)(1-\mathsf P)\varphi$ is at most
+$C(|\lambda|+|\ell|)\epsilon$. If $\psi$ is in the range of $\mathsf P$ and $(\lambda+i\ell\cdot v)\psi=0$, then $\psi=0$ or $(\lambda,\ell)=0$. The range has finite dimension. So by homogeneity and compactness of the unit spheres $\norm{\nu^{-1/2}(\lambda+i\ell\cdot v)\psi}_0\ge c(|\lambda|+|\ell|)\norm\psi_0$. Hence
+\begin{equation}\label{eq:lower}
+(|\lambda|+|\ell|)\norm{\mathsf P\varphi}_0\le C(1+|\lambda|+|\ell|)\,\epsilon,\qquad-\mathrm{Re}\lambda=-\langle L\varphi,\varphi\rangle\ge c\,\epsilon^2 .
+\end{equation}
+For $|\ell|\ge\ell_0$ the first bound gives $\norm{\mathsf P\varphi}_0\le C(\ell_0)\epsilon$, so $1\le C(\ell_0)\epsilon$ and $-\mathrm{Re}\lambda\ge c_2$ for some $c_2>0$ that depends on $\ell_0$. Since $K$ is compact, the spectrum of $B_\ell$ in $\{\mathrm{Re}>-\nu_0\}$ consists of eigenvalues. We take $c_2\le\nu_0$. Then $B_\ell$ has no
+spectrum in $\{\mathrm{Re}>-c_2\}$ for $|\ell|\ge\ell_0$.
+
+\emph{Conclusion.} For general $\rho$ the generator at the mode $k$ is $\rho B_{k/\rho}$. We put $c_*=\min\{c_1/4,c_2\}$. For $\gamma\le c_*\rho$ only modes with $|k|<\ell_0\rho$ contribute to $E$, and $\mathsf P$ is injective on the part of $E$ at each mode. The moments $\mathsf m_k(\varphi)$ vanish only if $\mathsf P$ annihilates the coefficient of $\varphi$ at $k$.
+This proves the first claim. Let $J$ be the real linear map from $g$ to the real and imaginary parts of all $\mathsf m_k(g)$, $k\in\mathcal K$. It is bounded in $\norm\cdot$, and it is injective on $E$. So there is a linear map $D$ with $DJ\xi=\xi$ for $\xi\in E$. For $F=M+\xi+h(\xi)$ we get $DJ(F-M)=\xi+DJh(\xi)$, and $DJh$ has Lipschitz constant $\omega(\delta)$. If this is less than $1$, then $\xi$, and so also $F$, is a Lipschitz function of $DJ(F-M)$. In particular $F$ is a Lipschitz function of $(\mathsf m_k(F))_{k\in\mathcal K}$, and the $\dim E$ components of $DJF$ are coordinates on $\mathfrak M$.
+\end{proof}
+\begin{remark}\label{rem:maxwellians}
+Let $M/\rho$ be fixed. As long as $|k|/\rho$ is small, the rates of the slowest modes at wave number $k$ are of order $|k|^2/\rho$. So for large mass, that is, small Knudsen number, and for $\gamma\le c\rho$ with a small $c$, $E$ contains hydrodynamic modes at the wave numbers $0\ne k\in2\pi\mathbb Z^3$ with $|k|\le c'\sqrt{\gamma\rho}$ and at none with $|k|\ge C'\sqrt{\gamma\rho}$. If $\gamma\rho$ is small, there are no such $k$. If the mass is small and $\gamma\le c_*\rho$, then $E$ also contains only the conserved quantities.
+In these cases $\mathfrak M$ consists of Maxwellians only, if $\delta$ is small enough. Indeed, here $E$ contains the conserved modes only. For $|\xi|<\delta$ let $M_\xi$ be the Maxwellian with the mass, momentum and energy of $M+\xi$. Then $\Pi(M_\xi-M)=\xi$ and $\norm{(1-\Pi)(M_\xi-M)}\le C|\xi|^2$. So for small $\delta$ the constant solution $M_\xi$ stays in $\mathcal B$, where $\theta(\xi)=0$, and by \eqref{eq:char} it is the only state of $\mathfrak M$ over $\xi$.
+\end{remark}
+
+\subsection{Slow solutions exist, and large planar data}
+
+\begin{proposition}\label{prop:content}
+There are $\rho_0,C_*,c_0>0$, depending only on $M/\rho$ and $q$, such that the following holds for mass $\rho\ge\rho_0$ and every $\gamma\in[C_*/\rho,\bar\gamma)$ as in Theorem~\ref{thm:man}. Let $-\gamma_s$ be the largest real part of an eigenvalue of $-v\cdot\nabla_x+L$ other than $0$. Then $c_0/\rho\le\gamma_s<C_*/\rho$, so $E$ contains eigenfunctions with eigenvalues other than $0$.
+Moreover, $\mathfrak M$ contains a solution $F$ that depends on $x_1$ and $v$ only, with
+\[
+c\,e^{-\gamma_st}\le\norm{F(t)-M}\le C\,e^{-\gamma_st}\qquad(t\ge0),
+\]
+where $c,C>0$ depend on $F$.
+\end{proposition}
+So for large mass the slowest rate of the whole linearized equation is attained by a planar solution on $\mathfrak M$. The range of $\gamma$ is not empty, because $\nu$ and the bound in Lemma~\ref{lem:gainlarge} are proportional to $\rho$ when $M/\rho$ is fixed. So $\eta_1$ can be chosen independent of $\rho$, and then $\bar\gamma$ is proportional to $\rho$. For large $\rho$ one can take $\gamma$ between $C_*/\rho$ and the smaller one of $\bar\gamma$ and the bound in Proposition~\ref{prop:fluid}. Then both propositions apply to the same manifold.
+\begin{proof}
+\emph{The eigenvalues near zero.} We use the notation of the proof of Proposition~\ref{prop:fluid}, first with $\rho=1$. As there we may assume that $M$ is centered, because a mean velocity $u_0$ only adds the imaginary number $-ik\cdot u_0$ to the generator at the mode $k$. Since $|v|\le C\nu$, the operator $\ell\cdot v$ is bounded relative to $L$, and $B_\ell$ is an analytic family \cite{Kato}. The eigenvalue $0$ of $L$ is isolated and has multiplicity five. By rotation the eigenvalues of
+$B_\ell$ depend only on $r=|\ell|$, and we take $\ell=re_1$. In the sectors of angular number $\pm1$ about $e_1$ the eigenvalue $0$ of $L$ is simple. In the sector $0$ the operator of first order $-i\mathsf Pv_1\mathsf P$ on $\mathrm{span}\{M,v_1M,|v|^2M\}$ has three distinct eigenvalues $0$ and $\pm ib$ with $b>0$. The three-dimensional range of the spectral projection in this sector has a basis that is analytic in $r$. In this basis $B_\ell$ is a matrix that is analytic in $r$ and vanishes at $r=0$, where its derivative is $-i\mathsf Pv_1\mathsf P$. So this matrix, divided by $r$, has simple eigenvalues at $r=0$. So the five eigenvalues
+$\lambda_j$ near $0$ are analytic functions of $r$ for small $r$ \cite{Kato}. See also Ellis and Pinsky \cite{EP}. The terms of first order are imaginary, so $\mathrm{Re}\lambda_j=-a_jr^2+O(r^3)$. Since $\norm{\mathsf P\varphi}_0\ge\frac12$ for the eigenvectors, \eqref{eq:lower} gives $\epsilon\ge cr$ and $-\mathrm{Re}\lambda_j\ge cr^2$. So $a_j>0$.
+
+\emph{The slowest rate.} Let $a=\min_ja_j$. For general $\rho$ the generator at the mode $k$ is $\rho B_{k/\rho}$. At $|k|=2\pi$ the smallest rate is $4\pi^2a/\rho+O(\rho^{-2})$. We compare with all other modes. Let $\epsilon_0$ be small. If $2\pi\sqrt2\le|k|\le\epsilon_0\rho$, then the five eigenvalues near $0$ have rates at least
+$(1-C\epsilon_0)a|k|^2/\rho\ge\frac32\cdot4\pi^2a/\rho$. All other eigenvalues with $|k|\le\epsilon_0\rho$, and all eigenvalues with $|k|\ge\epsilon_0\rho$, have rates at least $c(\epsilon_0)\rho$. This follows from \eqref{eq:lower}, because an eigenvalue $\lambda$ of $B_\ell$ with small $|\mathrm{Re}\lambda|$ and $|\ell|\le\epsilon_0$ is itself close to $0$, and so is one of the five. So for large $\rho$ the slowest rate $\gamma_s$ is attained at $|k|=2\pi$ only. By rotation it is attained at
+$k=2\pi e_1$. This proves the first claim, and there are real planar functions in the span of the eigenvectors with real part $-\gamma_s$.
+
+\emph{The solution.} Let $\varphi\ne0$ be such a function. On the span of these eigenvectors $e^{\gamma_st}S(t)$ is diagonal, and its eigenvalues have modulus one. So $S(t)\varphi$ has no zeros, also if $\varphi$ is a standing wave, and there is $c_3>0$ with $|S(t)\varphi|\ge c_3|\varphi|e^{-\gamma_st}$. On $\mathfrak M$ the slow equation is $\dot\xi=(-v\cdot\nabla_x+L)\xi+\Pi Q(f,f)$ with $f=\xi+h(\xi)$, with $|\Pi Q(f,f)|\le C|\xi|^2$, and the difference of the values of $\Pi Q(f,f)$ for $\xi$ and $\bar\xi$ is at most $C(|\xi|+|\bar\xi|)|\xi-\bar\xi|$. Look for a solution
+$\xi(t)=S(t)\varphi+g(t)$ with $|g(t)|\le\frac{c_3}2|\varphi|e^{-\gamma_st}$, without component in the conserved modes, by solving
+\[
+g(t)=\int_0^tS(t-s)\Pi_-\Pi Q(s)\dd s-\int_t^\infty S(t-s)(\Pi_0-\Pi_-)\Pi Q(s)\dd s ,
+\]
+where $Q(s)=Q(f(s),f(s))$ with $f=\xi+h(\xi)$. Here $\Pi_-$ is the spectral projection in $E$ to the modes with rate at least $2\gamma_s$, and $\Pi_0$ is the one to all modes that are not conserved. The conserved part of $Q$ vanishes. The source is $O(|\varphi|^2e^{-2\gamma_st})$. For modes with rate in $[\gamma_s,2\gamma_s)$ the second integral is $O(|\varphi|^2e^{-2\gamma_st})$. For the others the first
+integral is $O(|\varphi|^2(1+t)^{m}e^{-2\gamma_st})$ for some $m$. So for small $\varphi$ this is a contraction, and $|\xi(t)|$ is comparable to $e^{-\gamma_st}$. For each $T$ the function $\xi$ on $[0,T]$ is a part of the backward path from $\xi(T)$ in the construction of $h$, by uniqueness for the slow equation. So $F(t)=M+\xi(t)+h(\xi(t))$ is a mild solution of \eqref{eq:mod} on $[0,T]$, and of the Boltzmann equation, because $|\xi|<\delta$. We did not use a derivative of $h$. Since $\Pi$ is bounded and $h$ is Lipschitz continuous with $h(0)=0$, $\norm{F(t)-M}$ is comparable to $|\xi(t)|$. How small $\varphi$ has to be may depend on $\rho$ and $\gamma$. All functions in this argument depend on $x_1$ and $v$ only, because $h$ commutes with translations in $x$.
+\end{proof}
+
+\begin{corollary}[Large planar data]\label{cor:planar}
+Let $f$ be a solution as in Theorem~\ref{thm:B} with $p=q$, with planar datum of any size, and let $\mathfrak M$ be a manifold as in Theorem~\ref{thm:man} for $M=\Meq$, the Maxwellian of the datum, with the rate $\gamma'$ from part (iii) of that theorem. There are a time $t_1$ and exactly one solution $F^*$ in $\mathfrak M$, defined for $t\ge t_1$, with
+$\sup_{t\ge t_1}e^{\gamma'(t-t_1)}\norm{f(t)-F^*(t)}<\infty$. This $F^*$ depends on $x_1$ and $v$ only. If also $\gamma\le c_*\rho$, where $\rho$ is the mass of the datum, and $\delta$ is as small as in Proposition~\ref{prop:fluid}, then suitable linear combinations of the fluid modes $\mathsf m_k(F^*)$, $k\in\mathcal K$, solve the closed system of ordinary differential equations described after that proposition.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:B} with $p=q$, $\norm{f(t_1)-\Meq}<r$ for some $t_1$. Apply Theorem~\ref{thm:man}(iii) from $t_1$. By part (iv) of that theorem every translate of $F^*$ in $x_2$ or $x_3$ is a partner of
+$f$ too. By uniqueness it is equal to $F^*$. The last claim is Proposition~\ref{prop:fluid} with the text after it.
+\end{proof}
+The partner of a given $f$ can be $\Meq$ itself, also when $\mathfrak M$ contains other solutions. For large $\rho$ there are $\gamma\le c_*\rho$ that also satisfy the hypothesis of Proposition~\ref{prop:content}.
+
+\section{Fading memory in periodic boxes of any size and in the whole space}\label{sec:fading}
+
+The manifold of Section~\ref{sec:manifold} depends on the box, because the gaps between the rates of slow modes close as the box grows. If one allows the state to depend on the past of the fluid fields and not only on their present values, this problem
+disappears. We work on $\R^3\times\R^3$. Functions that are periodic in $x$ with any period are included, so the constants below do not depend on the size of a periodic box.
+
+Let $M$ be a Maxwellian with positive mass and temperature, $q>6$, and $\norm g=\sup_{x,v}\ang v^q|g|$. For each $x$ let $\mathsf Pg$ be the projection of $g(x,\cdot)$ onto $\mathcal N=\mathrm{span}\{M,v_iM,|v|^2M\}$ from Lemma~\ref{lem:grad}. It is determined by the density, momentum and energy of $g$ at $x$. This formula defines $\mathsf Pg$ also for functions with $\norm g<\infty$ that are not in the Gaussian space.
+
+\begin{proposition}\label{prop:fading}
+There are $\epsilon_0,\lambda>0$ and $C$, depending only on $M$ and $q$, with the following property. Let $0<t_1\le\infty$, let $p=p(t,x,v)$ be measurable on $[0,t_1)$ with values in $\mathcal N$ and $\norm{p(t)}\le\epsilon_0$, and let $g_0,\bar g_0$ be measurable with $\norm{g_0},\norm{\bar g_0}\le\epsilon_0$. Then the equation
+\begin{equation}\label{eq:memory}
+\partial_tg+v\cdot\nabla_xg=(L-\mathsf P)g+p+Q(g,g),\qquad g(0)=g_0,
+\end{equation}
+has exactly one mild solution $g=\mathcal G[p;g_0]$ in the class $\sup_t\norm{g(t)}\le C\epsilon_0$, and
+\begin{equation}\label{eq:forget}
+\norm{\mathcal G[p;g_0](t)-\mathcal G[p;\bar g_0](t)}\le Ce^{-\lambda t}\norm{g_0-\bar g_0}.
+\end{equation}
+Moreover, for $s\le t$ and fixed $g_0$, changing $p$ on $[0,s]$ to $\bar p$ with $\norm{\bar p}\le\epsilon_0$ changes $g(t)$ by at most $Ce^{-\lambda(t-s)}\sup_{[0,s]}\norm{p-\bar p}$.
+
+Let $F=M+f$ be a solution of the Boltzmann equation on $[0,t_1)$ with $\norm{f(t)}\le\epsilon_0/C$ and $\norm{\mathsf Pf(t)}\le\epsilon_0$. Then
+\[
+f=\mathcal G[\mathsf Pf;f(0)],\qquad \norm{f(t)-\mathcal G[\mathsf Pf;0](t)}\le Ce^{-\lambda t}\norm{f(0)} .
+\]
+\end{proposition}
+
+So, as long as the solution stays close to $M$, the full velocity distribution at time $t$ is a fixed functional of the density, velocity and temperature on $[0,t]$, up to an error that decays exponentially. In particular the stress and the heat flux are such functionals, and
+they are exponentially less sensitive to earlier parts of the past. This is an exact version of the principle of fading memory in continuum mechanics. The statement does not say that small solutions exist for all time in the whole space.
+
+A history of finite length alone does not determine the state. For example, let $\phi=\phi(v)\ne0$ be bounded with compact support and with vanishing moments of $1,v,|v|^2$. For small $\epsilon>0$ the solutions that start from $M$ and from $M+\epsilon\phi$ have the same constant fluid fields for all time. At a given time $T$ they differ by $\epsilon e^{TL}\phi+O(\epsilon^2)$, where the constant depends on $T$. Indeed, the difference $f$ satisfies $\norm{f(t)}\le C_T\epsilon$ on $[0,T]$, and $f-\epsilon e^{tL}\phi$ solves the linear equation with datum zero and the source $Q(f,f)$, whose norm $\norm\cdot_*$ is at most $C_T\epsilon^2$. So the two solutions are different at time $T$ if $\epsilon$ is small, depending on $T$, because $L$ is self-adjoint and so $e^{TL}$ is injective. So the initial
+state enters, with an influence that decays exponentially. If a solution is defined and small for all negative times, then we can start at time $-T$ and let $T\to\infty$. In this case the past of the fluid fields determines the state exactly.
+
+\begin{proof}
+If $f$ solves the Boltzmann equation near $M$, then $\partial_tf+v\cdot\nabla_xf=Lf+Q(f,f)=(L-\mathsf P)f+\mathsf Pf+Q(f,f)$. This is \eqref{eq:memory} with $p=\mathsf Pf$. So the last claims follow from uniqueness and \eqref{eq:forget}. It remains to study \eqref{eq:memory}.
+
+\emph{Linear decay in a local $L^2$ norm.} Let $S_1(t)$ be the semigroup of $-v\cdot\nabla_x+L-\mathsf P$. For $x_0\in\R^3$ and $\epsilon\in(0,1)$ put
+\[
+\norm g_{Y(x_0)}^2=\int e^{-\epsilon|x-x_0|}|g|^2M^{-1}\dd x\dd v .
+\]
+For small $\epsilon$ we have $\epsilon|v|\le\frac12\nu(v)$. So the damped free flow is a bounded semigroup on this space, $K-\mathsf P$ is a bounded operator, and $S_1(t)$ is defined there by Duhamel's series. For different $x_0$ these norms are equivalent, so $S_1(t)$ does not depend on $x_0$. The energy estimate below holds first for data in the domain of the generator, and then for all data by
+approximation.
+Since $\mathcal N$ has finite dimension, $\int|\mathsf Pg|^2M^{-1}\dd v\ge c\int\nu|\mathsf Pg|^2M^{-1}\dd v$. With Lemma~\ref{lem:grad}(ii) we get $-\langle(L-\mathsf P)g,g\rangle\ge c\int\nu|g|^2M^{-1}\dd v$ for each $x$. Transport acts on the weight and produces at most $\epsilon\int|v|e^{-\epsilon|x-x_0|}|g|^2M^{-1}$, which is at most
+$C\epsilon\int\nu e^{-\epsilon|x-x_0|}|g|^2M^{-1}$. So there are $\epsilon_*,\lambda_1>0$ such that for all $\epsilon\le\epsilon_*$ and all $x_0$
+\begin{equation}\label{eq:Yloc}
+\norm{S_1(t)g_0}_{Y(x_0)}\le e^{-\lambda_1t}\norm{g_0}_{Y(x_0)}\le C_\epsilon e^{-\lambda_1t}\norm{g_0}_X .
+\end{equation}
+
+\emph{Linear decay in $X$.} Let $\norm g_X=\sup\ang v^2M^{-1/2}|g|$ and $K_1=K-\mathsf P$. After conjugation with $M^{-1/2}$ the kernel of $\mathsf P$ is bounded by $C\ang v^2\ang w^2(M(v)M(w))^{1/2}$, so $K_1$ has the properties of Lemma~\ref{lem:grad}(i). Use Duhamel's formula twice (this is Vidav's iteration, see \cite{R1}), as in the proof of
+Lemma~\ref{lem:linear}, replace the kernels by $k_N$ and remove the times with $s-s'<\kappa$. The remaining term contains $g(s',z,u)$ with $z=x-(t-s)v-(s-s')w$ and $|w|,|u|\le C_N$. Put $x_0=x-(t-s)v$. Then $|z-x_0|\le C_N(s-s')$, and the substitution $w\mapsto z$ with
+Jacobian $(s-s')^3\ge\kappa^3$ and the Cauchy--Schwarz inequality bound this term by
+\[
+C(N,\kappa)\int_0^t\!\!\int_0^se^{-\nu_0(t-s')}(1+s-s')^{3/2}e^{\epsilon C_N(s-s')/2}\norm{g(s')}_{Y(x_0)}\dd s'\dd s .
+\]
+Fix $0<\lambda_X<\frac12\min\{\nu_0,\lambda_1\}$. The errors from $k_N$ and from short times are at most $C(N^{-1}+\kappa)e^{-\lambda_Xt}\sup_{s\le t}e^{\lambda_Xs}\norm{g(s)}_X$, with $C$ independent of $\epsilon$. So we can fix $N$ and $\kappa$ first, and then $\epsilon\le\epsilon_*$ with $\epsilon C_N\le\nu_0/2$. With \eqref{eq:Yloc} we get
+$\norm{S_1(t)g_0}_X\le Ce^{-\lambda_Xt}\norm{g_0}_X$.
+
+\emph{Polynomial weight and the nonlinear equation.} Split $K_1=K_{1,s}+K_{1,c}$ at $|v|=R$. Since $\mathsf P$ is Gaussian small for large $|v|$, Lemma~\ref{lem:gainlarge} still gives $\ang v^q|K_{1,s}g|\le(1-\eta_1)\nu\norm g$ for large $R$. Let $0<\lambda<\min\{\lambda_X,\frac12\eta_1\nu_0\}$. We claim
+that the equation $\partial_tg+v\cdot\nabla_xg=(L-\mathsf P)g+N$ has exactly one mild solution that is bounded in $\norm\cdot$ on bounded time intervals, and that it satisfies
+\begin{equation}\label{eq:memlin}
+\norm{g(t)}\le C\,\mathsf B(t),\qquad\mathsf B(t)=e^{-\lambda t}\norm{g_0}+\sup_{s\le t}e^{-\lambda(t-s)}\norm{N(s)}_* .
+\end{equation}
+Write $g=W+Z$. Here $W$ solves the equation without the term $K_{1,c}$, with datum $g_0$ and source $N$, and $Z$ solves the full linear equation with datum $0$ and source $K_{1,c}W$. As in Lemma~\ref{lem:lin}(ii) we have $\norm{W(t)}\le C\mathsf B(t)$ and $\norm{K_{1,c}W(s)}_X\le C\norm{W(s)}$. Since $\mathsf B(s)\le e^{\lambda(t-s)}\mathsf B(t)$ for $s\le t$,
+\[
+\norm{Z(t)}_X\le C\int_0^te^{-\lambda_X(t-s)}\norm{W(s)}\dd s\le C\,\mathsf B(t)\int_0^te^{-(\lambda_X-\lambda)(t-s)}\dd s\le\frac C{\lambda_X-\lambda}\,\mathsf B(t).
+\]
+The part of the Duhamel integral with bounded velocities is taken in the space $Y(0)$ from above. There $S_1(t)$ is strongly continuous, and balls of $X$ are closed and convex. So the norm in $X$ of an integral is at most the integral of the norms. The solution is unique by the last step in the proof of Lemma~\ref{lem:lin}, with $K_1$ in place of $K$. So \eqref{eq:memlin} holds for every bounded mild solution.
+
+Since $\norm p_*\le C\norm p$ and $\norm{Q(g,\bar g)}_*\le C\norm g\norm{\bar g}$, a contraction gives existence and uniqueness for small $\epsilon_0$. Now let $g,\bar g$ be any two solutions on $[s,t_1)$ with the same $p$ and with norms at most $C\epsilon_0$. Their difference $d$ solves the linear equation with source $Q(d,g+\bar g)$. By \eqref{eq:memlin}, started at time $s$,
+\[
+\sup_{s\le r\le t}e^{\lambda(r-s)}\norm{d(r)}\le C\norm{d(s)}+C\epsilon_0\sup_{s\le r\le t}e^{\lambda(r-s)}\norm{d(r)} .
+\]
+For small $\epsilon_0$ the last term is absorbed, and $\norm{d(t)}\le Ce^{-\lambda(t-s)}\norm{d(s)}$. With $s=0$ this is \eqref{eq:forget}. If $p$ and $\bar p$ differ only on $[0,s]$, use it from time $s$ on. There $\norm{d(s)}\le C\sup_{[0,s]}\norm{p-\bar p}$, by \eqref{eq:memlin} from time $0$ with the additional source $p-\bar p$.
+\end{proof}
+
+\begin{remark}
+Consider a solution that stays on the manifold $\mathfrak M$ of a periodic box, with $\gamma$ as in Proposition~\ref{prop:fluid}. Then the present fluid modes determine the state. Through the ordinary differential equation they also determine its history, as far back as the solution has been on $\mathfrak M$. In this sense the memory disappears on $\mathfrak M$. For the linearized equation in
+the Gaussian space $Y_0$, Theorem~\ref{thm:noclosure} shows that there is no linear instantaneous closure at any large wave number.
+\end{remark}
+
+\section{No closure at large wave number}\label{sec:shear}
+
+Let $M$ be a centered Maxwellian with mass density $\rho=\int M\dd v>0$ and positive temperature, and let $L=-\nu+K$ be the linearized operator. For $k\in\R^3$ let $B_k=-\nu-ik\cdot v+K$ on $Y_0=L^2(\R^3;M^{-1}\dd v)$, with the domain $\{u\in Y_0:\nu u\in Y_0\}$. This is the generator for the Fourier
+mode $e^{ik\cdot x}$. A \emph{linear instantaneous closure} at $k$ is a five-dimensional subspace of $Y_0$ that is invariant under $e^{tB_k}$, $t\ge0$, and on which
+the five moments of $1,v,|v|^2$ are independent. On such a space the whole velocity distribution is determined at each time by density, velocity and temperature.
+
+\begin{theorem}\label{thm:noclosure}
+There is an absolute constant $C_0$ such that for $|k|\ge C_0\rho$ the operator $B_k$ has no eigenvalue in $\mathbb C$. In particular, no nonzero finite-dimensional subspace of $Y_0$ is invariant under $e^{tB_k}$, $t\ge0$, and there is no linear instantaneous closure at $k$.
+\end{theorem}
+
+If $M$ has a mean velocity $u_0$, then a shift of $v$ by $u_0$ only adds the constant $-ik\cdot u_0$ to $B_k$. So the theorem holds for every Maxwellian. The mean free path is proportional to $1/\rho$. So the theorem concerns wave lengths below a fixed multiple of the mean free path. On the unit torus the wave numbers lie in $2\pi\mathbb Z^3$, so all but finitely many Fourier modes have no linear instantaneous closure. Since $K$ is compact, the
+spectrum of $B_k$ for $|k|\ge C_0\rho$ is exactly the essential spectrum, which is the closure of the set of all $-\nu(v)-ik\cdot v$, and the theorem says that it contains no eigenvalues either.
+
+\emph{Earlier work.} Let $\nu_0=\inf\nu$. For each fixed $\eta>0$ it is classical that $B_k$ has no eigenvalue with real part at least $-\nu_0+\eta$ if $|k|$ is large, depending on $\eta$. This belongs to the spectral analysis that goes back to Ukai \cite{Ukai} and Ellis and Pinsky \cite{EP}. New here are the case $\eta=0$, the inside of the essential spectrum, and the bound $C_0\rho$ with an absolute constant. For the linear BGK equation, Kogelbauer and Karlin \cite{KK} studied all eigenvalues above the essential spectrum, including the complex ones. They show that there are none for large wave numbers. They also describe the critical wave number at which each hydrodynamic branch ends, in part by a numerical computation. For hard spheres, the public problem PC-90621 of the Physics Commons \cite{PC} from December 2026 asks where the real shear branch ends. Submission 6080 states an enclosure of this critical wave number
+of length $0.015$, and that the eigenvalue tends to the edge of the essential spectrum there. (The collision operator in \cite{PC} is $2\pi$ times ours at the same mass, so the numbers cannot be compared directly.) The review of proposal 4227 reports an exclusion of real eigenvalues above the essential spectrum for very large $|k|$, by a bound for
+$K(\nu+\lambda+ik\cdot v)^{-1}$ in the supremum norm. We use the same test. The new point is an estimate that is uniform in $\lambda\in\mathbb C$, although the denominator may vanish. So it also excludes complex eigenvalues and eigenvalues inside the essential spectrum. We do not compute $C_0$, and it is not the critical wave number of the real branch.
+
+\begin{proof}[Proof of Theorem~\ref{thm:noclosure}]
+The second statement follows from the first. On a finite-dimensional invariant subspace the semigroup is a continuous semigroup of matrices. So the subspace lies in the domain of $B_k$, and if it is not zero, then it contains an eigenvector.
+
+\emph{Scaling.} Let $T$ be the temperature of $M$ and $v=T^{1/2}\tilde v$. This turns $B_k$ into $\rho T^{1/2}$ times the operator with mass and temperature one and with the wave vector $k/\rho$. So we may assume that $M=(2\pi)^{-3/2}e^{-|v|^2/2}$, and by rotation that $k=|k|e_1$. We conjugate with $M^{-1/2}$ and work in $L^2(\dd v)$ with the kernel $k(v,w)$ of
+Lemma~\ref{lem:grad}. To avoid a clash of letters we call it $\mathsf k(v,w)$. The conjugated operator $M^{-1/2}B_kM^{1/2}$ is again called $B_k$. Let $s=|v-w|$ and $z=(|w|^2-|v|^2)/(2s)$. Then
+\begin{equation}\label{eq:kform}
+\mathsf k=c_2\mathsf k_2-c_1\mathsf k_1,\qquad \mathsf k_1=s\,e^{-(|v|^2+|w|^2)/4},\qquad
+\mathsf k_2=\frac1s\,e^{-s^2/8-z^2/2},
+\end{equation}
+with constants $c_1,c_2>0$. We have $s\le|v|+|w|$ and $|z|\le\frac12(|v|+|w|)$, so $s^2+z^2\le\frac52(|v|^2+|w|^2)$. Hence there are absolute constants $C,c>0$ with
+\begin{equation}\label{eq:kmajor}
+|\mathsf k(v,w)|\le\frac Cs\,e^{-2c(s^2+z^2)} .
+\end{equation}
+
+\emph{The eigenvalue equation.} Suppose that $u\in L^2(\dd v)$ and $B_ku=\lambda u$. Write $\lambda=-a-i|k|b$ with $a,b\in\R$. Then
+\begin{equation}\label{eq:eig}
+D\,u=G,\qquad D(v)=\nu(v)-a+i|k|(v_1-b),\qquad G(v)=\int\mathsf k(v,w)u(w)\dd w .
+\end{equation}
+We show that for $p=\frac53$ (any $p\in(\frac32,2)$ would do), with $C$ independent of $a$, $b$ and $k$,
+\begin{equation}\label{eq:main-noclosure}
+\sup_v\int\frac{|\mathsf k(v,w)|}{|D(w)|}\dd w\le C\,|k|^{-1/p}.
+\end{equation}
+This implies the theorem. Indeed, by \eqref{eq:zint} below, $\int\mathsf k(v,w)^2\dd w$ is bounded, so $G$ is bounded. The set $\{D=0\}$ has measure zero, so $u=G/D$ almost everywhere and
+\[
+G(v)=\int\mathsf k(v,w)\frac{G(w)}{D(w)}\dd w .
+\]
+By \eqref{eq:main-noclosure} $\sup|G|\le C|k|^{-1/p}\sup|G|$. For large $|k|$ we get $G=0$ and $u=0$.
+
+\emph{Proof of \eqref{eq:main-noclosure}.} Let $R=\ang v$ and $p'=\frac52$, so that $\frac1p+\frac1{p'}=1$. By \eqref{eq:kmajor} and H\"older's inequality the integral is at most $C\,I_1^{1/p'}I_2^{1/p}$ with
+\[
+I_1=\int s^{-p'}e^{-c(s^2+z^2)}\dd w,\qquad I_2=\int\frac{e^{-c(s^2+z^2)}}{|D(w)|^p}\dd w .
+\]
+(Here $c$ stands for a smaller constant than in \eqref{eq:kmajor}.)
+
+For $I_1$ write $w=v+s\omega$ with $\omega\in\Sph$. Then $z=v\cdot\omega+\frac s2$, and $v\cdot\omega$ is uniformly distributed on $[-|v|,|v|]$. So for every $s>0$
+\begin{equation}\label{eq:zint}
+\int_{\Sph}e^{-cz^2}\dd\omega\le\frac CR,\qquad\text{and}\qquad I_1\le\frac CR\int_0^\infty s^{2-p'}e^{-cs^2}\dd s\le\frac CR ,
+\end{equation}
+because $p'<3$. The same calculation with the exponent $2$ in place of $p'$ bounds $\int\mathsf k(v,w)^2\dd w$.
+
+For $I_2$ we use that $\nu$ is a smooth function of $r=|w|$ with
+\begin{equation}\label{eq:nuprime}
+c\,\frac r{\ang r}\le\nu'(r)\le C\,\frac r{\ang r}.
+\end{equation}
+Indeed, the Hessian $\int\bigl(\mathrm{Id}-\frac{(v-w)\otimes(v-w)}{|v-w|^2}\bigr)\frac{M(w)}{|v-w|}\dd w$ of $\nu$ is bounded and positive definite, $\nu'(0)=0$, and $\nu'(r)\to1$ as $r\to\infty$. By the upper bound $|\nu(w)-\nu(v)|\le C|\ang w-\ang v|$, and therefore
+\[
+R\,|\nu(w)-\nu(v)|\le C(\ang w+\ang v)\,|\ang w-\ang v|=C\,\bigl||w|^2-|v|^2\bigr|=2C\,s|z|\le C(s^2+z^2).
+\]
+So the Gaussian keeps $\nu(w)$ in a layer of width $1/R$ about $\nu(v)$. Since also $\ang w\le R+s\le R(1+s)$, there is $c'>0$ with
+\[
+\ang w\,e^{-c(s^2+z^2)}\le CR\,e^{-c'R|\nu(w)-\nu(v)|}.
+\]
+For functions of $r=|w|$ and $w_1$ we have $\dd w=2\pi r\dd r\dd w_1$ on $\{|w_1|\le r\}$, and $r\dd r\le C\ang r\dd\nu$ by \eqref{eq:nuprime}. With $Y=\nu(w)-a$, $Y_v=\nu(v)-a$ and $\sigma=|k|(w_1-b)$ this gives
+\[
+I_2\le\frac{CR}{|k|}\int_\R e^{-c'R|Y-Y_v|}\int_\R\frac{\dd\sigma}{(Y^2+\sigma^2)^{p/2}}\dd Y\le\frac{CR}{|k|}\int_\R e^{-c'R|Y-Y_v|}\,|Y|^{1-p}\dd Y\le\frac C{|k|}R^{p-1}.
+\]
+The integral over $\sigma$ converges for $Y\ne0$, because $p>1$, and the set $\{Y=0\}$ has measure zero. In the last step split at $|Y|=1/R$. The inner part of the integral is at most $CR^{p-2}$, because $p<2$. In the outer part $|Y|^{1-p}\le R^{p-1}$, and the integral of the exponential is at most $C/R$.
+
+Together $I_1^{1/p'}I_2^{1/p}\le CR^{-1/p'}\bigl(R^{p-1}/|k|\bigr)^{1/p}=C|k|^{-1/p}$, since $\frac{p-1}p=\frac1{p'}$. This is \eqref{eq:main-noclosure}.
+\end{proof}
+
+\begin{remark}[Polynomial decay]\label{rem:poly}
+The theorem also holds for eigenfunctions that decay only like a power. Let $q>6$, let $\varphi$ be measurable with $\sup\ang v^q|\varphi|<\infty$, and let $(\lambda+\nu+ik\cdot v)\varphi=K\varphi$ with some $\lambda\in\mathbb C$. For large $R$, depending on $\lambda$, we have $|\lambda+\nu+ik\cdot v|\ge(1-\eta_1)\nu$ on $\{|v|\ge R\}$. Let $\mathcal Dg=(\lambda+\nu+ik\cdot v)^{-1}Kg$ on $\{|v|\ge R\}$ and $\mathcal Dg=0$ on $\{|v|<R\}$. By
+Lemma~\ref{lem:gainlarge} the operator $\mathcal D$ is a contraction in the norm $\sup\ang v^q|g|$. By Lemma~\ref{lem:grad}(i) and since $\nu(v)\to\infty$, it is also a contraction in the norm $\sup\ang v^2M^{-1/2}|g|$, if $R$ is large. Now $\varphi=\mathbf 1_{\{|v|<R\}}\varphi+\mathcal D\varphi$, so
+$\varphi=\sum_n\mathcal D^n(\mathbf 1_{\{|v|<R\}}\varphi)$, and the series converges in both norms. Hence $\ang v^2M^{-1/2}\varphi$ is bounded and $\varphi\in Y_0$. Then $(\nu+ik\cdot v)\varphi=K\varphi-\lambda\varphi\in Y_0$, so $\varphi$ is in the domain of $B_k$. For $|k|\ge C_0\rho$ the theorem gives $\varphi=0$.
+
+The statement on invariant subspaces also holds in this class. Let $\mathcal E\ne\{0\}$ be a finite-dimensional space of functions $g$ with $\sup\ang v^q|g|<\infty$ that is invariant under the flow of the mild equation, where solutions are bounded in the norm $\sup\ang v^q|g|$ on bounded time intervals:
+\[
+g(t)=e^{-(\nu+ik\cdot v)t}g(0)+\int_0^te^{-(\nu+ik\cdot v)(t-s)}Kg(s)\dd s .
+\]
+There are finitely many functions $\phi_j\in C_c(\R^3)$ such that the numbers $\int g\phi_j\dd v$ determine $g\in\mathcal E$. By \eqref{eq:B-quad} the function $Kg(s)$ is bounded for bounded $v$ and $s$. So the mild equation and dominated convergence show that these numbers are continuous in time along the flow. Since $\mathcal E$ has finite dimension, the flow is then continuous in the norm of $\mathcal E$. So the flow on $\mathcal E$ is a continuous semigroup of matrices, and it has an eigenvector $\varphi\ne0$, on which it acts as $e^{\lambda t}$. The mild equation gives $(\lambda+\nu+ik\cdot v)\varphi=K\varphi$, which is impossible for $|k|\ge C_0\rho$.
+\end{remark}
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{Carty1} T. E. Carty, \emph{Grossly determined solutions for a Boltzmann-like equation}, Kinet. Relat. Models \textbf{10} (2017), 957--976.
+\bibitem{Carty} T. E. Carty, \emph{Elementary solutions for a model Boltzmann equation in one dimension and the connection to grossly determined solutions}, Phys. D \textbf{347} (2017), 1--11.
+\bibitem{CWW} H.-T. Chang, H. Wang and K.-C. Wu, \emph{Time-asymptotic expansion and fluid approximation of the 1D Boltzmann equation with hard potentials}, arXiv:2610.34174, 2026.
+\bibitem{CLL} S.-N. Chow, X.-B. Lin and K. Lu, \emph{Smooth invariant foliations in infinite-dimensional spaces}, J. Differential Equations \textbf{94} (1991), 266--291.
+\bibitem{EP} R. S. Ellis and M. A. Pinsky, \emph{The first and second fluid approximations to the linearized Boltzmann equation}, J. Math. Pures Appl. (9) \textbf{54} (1975), 125--156.
+\bibitem{FS} C. Foias and J.-C. Saut, \emph{Asymptotic behavior, as $t\to+\infty$, of solutions of Navier--Stokes equations and nonlinear spectral manifolds}, Indiana Univ. Math. J. \textbf{33} (1984), 459--477.
+\bibitem{FST} C. Foias, G. R. Sell and R. Temam, \emph{Inertial manifolds for nonlinear evolutionary equations}, J. Differential Equations \textbf{73} (1988), 309--353.
+\bibitem{R1} D. Goel, \emph{Hard-sphere Boltzmann gases varying in one direction relax exponentially fast, however far from equilibrium they start}, Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.25767900}{doi:10.5281/zenodo.25767900}.
+\bibitem{GK} A. N. Gorban and I. Karlin, \emph{Hilbert's 6th problem: exact and approximate hydrodynamic manifolds for kinetic equations}, Bull. Amer. Math. Soc. (N.S.) \textbf{51} (2014), 187--246.
+\bibitem{GMM} M. P. Gualdani, S. Mischler and C. Mouhot, \emph{Factorization of non-symmetric operators and exponential $H$-theorem}, M\'em. Soc. Math. Fr. (N.S.) \textbf{153} (2017), 1--137.
+\bibitem{Kagei} Y. Kagei, \emph{Invariant manifolds and long-time asymptotics for the Vlasov--Poisson--Fokker--Planck equation}, SIAM J. Math. Anal. \textbf{33} (2001), 489--507.
+\bibitem{Kato} T. Kato, \emph{Perturbation theory for linear operators}, Springer, 1995.
+\bibitem{Kog} F. Kogelbauer, \emph{Nonlinear hydrodynamic manifolds for a BGK equation with density-dependent collision rate}, arXiv:2611.40664, 2026.
+\bibitem{KdlL} F. Kogelbauer and R. de la Llave, \emph{Existence and regularity of stable resonant spectral submanifolds and linearization maps}, arXiv:2609.18236, 2026.
+\bibitem{KK} F. Kogelbauer and I. Karlin, \emph{Exact hydrodynamic manifolds for the linear Boltzmann BGK equation I: spectral theory}, Contin. Mech. Thermodyn. (2024), arXiv:2301.03069.
+\bibitem{LY} T.-P. Liu and S.-H. Yu, \emph{Invariant manifolds for steady Boltzmann flows and applications}, Arch. Ration. Mech. Anal. \textbf{209} (2013), 869--997.
+\bibitem{McK} H. P. McKean, Jr., \emph{A simple model of the derivation of fluid mechanics from the Boltzmann equation}, Bull. Amer. Math. Soc. \textbf{75} (1969), 1--10.
+\bibitem{PC} Physics Commons, \emph{Problem PC-90621, critical wavenumber of the hard-sphere shear mode}, proposal 4227 and submissions 5331, 5846 and 6080, December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/4227}.
+\bibitem{PZ} A. Pogan and K. Zumbrun, \emph{Center manifolds for a class of degenerate evolution equations and existence of small-amplitude kinetic shocks}, J. Differential Equations \textbf{264} (2018), 6752--6808, arXiv:1612.05676.
+\bibitem{SZ} A. Sukhtayev and K. Zumbrun, \emph{Spectral decomposition and decay to grossly determined solutions for a simplified BGK model}, J. Funct. Anal. \textbf{287} (2024), 110546, arXiv:2012.00734.
+\bibitem{TM} C. Truesdell and R. G. Muncaster, \emph{Fundamentals of Maxwell's kinetic theory of a simple monatomic gas}, Academic Press, 1980.
+\bibitem{Ukai} S. Ukai, \emph{On the existence of global solutions of mixed problem for non-linear Boltzmann equation}, Proc. Japan Acad. \textbf{50} (1974), 179--184.
+\end{thebibliography}
+
+\end{document}
